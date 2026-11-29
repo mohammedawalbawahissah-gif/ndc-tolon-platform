@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+backend/staticfiles/
+backend/media/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Never commit data
+*.sqlite3
+*.dump
+*.csv
+*.xlsx
+
+# OS
+.DS_Store
+Thumbs.db
