@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { EventList, NewsList } from "@/components/public/blocks";
 import { Container } from "@/components/ui/container";
+import { site } from "@/config/site";
 import { cadres } from "@/config/cadres";
 import { localeFrom, publicGet, type Card, type EventCard, type Paged } from "@/services/public";
 
@@ -17,24 +19,34 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      <div className="bg-brand text-white">
-        <Container className="grid md:grid-cols-[3fr_2fr] md:gap-10">
-          <div className="py-12 md:py-20">
-            {/* The party motto, from its constitution. */}
-            <h1 className="text-[clamp(3rem,9vw,6.5rem)] leading-[0.95]">{text.heroTitle}</h1>
-            <p className="mt-6 max-w-lg text-lg">{text.heroIntro}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/${locale}/leadership`} className={`${button} text-brand-dark bg-white hover:bg-surface`}>
-                {text.meetLeaders}
-              </Link>
-              <Link href={`/${locale}/news`} className={`${button} border-2 border-white hover:bg-brand-dark`}>
-                {text.latestNews}
-              </Link>
-            </div>
+      <div className="bg-brand grid text-white md:grid-cols-2">
+        <div className="px-4 py-12 md:px-8 md:py-20 lg:pr-12 lg:pl-[max(3rem,calc((100%*2-var(--container-page))/2+3rem))]">
+          {/* The party motto, from its constitution. */}
+          <h1 className="text-[clamp(3rem,7vw,6rem)] leading-[0.95]">{text.heroTitle}</h1>
+          <p className="mt-6 max-w-lg text-lg">{text.heroIntro}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={`/${locale}/leadership`} className={`${button} text-brand-dark bg-white hover:bg-surface`}>
+              {text.meetLeaders}
+            </Link>
+            <Link href={`/${locale}/news`} className={`${button} border-2 border-white hover:bg-brand-dark`}>
+              {text.latestNews}
+            </Link>
           </div>
-          {/* Replaced by an approved local photograph when one is supplied. */}
-          <div aria-hidden="true" className="weave -mx-4 h-24 md:mx-0 md:h-auto" />
-        </Container>
+        </div>
+        {site.heroPhoto ? (
+          <div className="relative aspect-[3/2] md:aspect-auto md:min-h-[32rem]">
+            <Image
+              src={site.heroPhoto}
+              alt={text.heroPhotoAlt}
+              fill
+              preload
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        ) : (
+          <div aria-hidden="true" className="weave min-h-24" />
+        )}
       </div>
 
       <section aria-labelledby="executives">

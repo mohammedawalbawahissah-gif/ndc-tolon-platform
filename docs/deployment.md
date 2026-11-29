@@ -71,6 +71,10 @@ Second service from the same repository.
 `BACKEND_URL` is read **when the site is built**. After changing it, redeploy.
 Attach the public domain here, and make sure `DJANGO_CSRF_TRUSTED_ORIGINS` matches it exactly.
 
+Before launch, run `npm run i18n:dag -- --approved` on your computer and commit the result, so
+that no unchecked Dagbani goes live (see `dagbani.md`). The draft notice on
+the Dagbani pages disappears by itself once everything shown is approved.
+
 ## 5. Daily job
 
 Third service from the same repository, root directory `backend`, with the same variables as the

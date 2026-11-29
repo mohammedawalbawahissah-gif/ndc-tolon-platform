@@ -3,7 +3,10 @@ import "../globals.css";
 
 import type { Metadata } from "next";
 
+import { site } from "@/config/site";
+
 export const metadata: Metadata = {
+  icons: { icon: site.partyLogo || "/brand/tab.svg" },
   title: "Administrative portal",
   robots: { index: false, follow: false },
 };

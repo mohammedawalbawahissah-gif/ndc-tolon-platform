@@ -2,13 +2,15 @@
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { useDictionary } from "@/i18n/use-dictionary";
 
 export default function PublicError({ reset }: { reset: () => void }) {
+  const text = useDictionary();
   return (
     <Container className="py-10">
-      <p role="alert">This page could not be loaded just now.</p>
+      <p role="alert">{text.loadFailed}</p>
       <Button className="mt-4" onClick={reset}>
-        Try again
+        {text.tryAgain}
       </Button>
     </Container>
   );

@@ -1,11 +1,13 @@
 # Dagbani wording
 
 ## Where it stands
-Only a few menu and button words are filled in. They come from volunteer translations of
-Wikipedia's software (MediaWiki and its extensions, translatewiki.net), made for that software,
-so **a fluent Dagbani speaker must check each one in this site's context**. For example, "Home"
-uses the wording for Wikipedia's "Main page". Nothing was machine-translated. Everything else
-shows in English on the Dagbani site.
+Every string has Dagbani wording, but **it is a draft that no Dagbani speaker has approved**.
+Most of it was machine-translated by an AI that is not reliable in Dagbani; a few words come from
+volunteer translations of Wikipedia's software. The **status** column says which is which, and
+`machine draft - check carefully` marks the weakest, including the party motto and the consent
+and privacy sentences. Do not launch with unchecked wording.
+
+Dates, month names and error messages from the server stay in English, as does the portal.
 
 ## For the translator
 1. Open `docs/dagbani-translations.csv` in Excel.
@@ -16,7 +18,7 @@ shows in English on the Dagbani site.
 
 ## For the developer
     cd frontend
-    npm run i18n:dag                 (show everything filled in, for review)
+    npm run i18n:dag                 (show everything filled in, drafts too, for review)
     npm run i18n:dag -- --approved   (before launch: approved rows only)
 
 This updates the sheet with any new English strings and rewrites `src/i18n/dag.ts`.

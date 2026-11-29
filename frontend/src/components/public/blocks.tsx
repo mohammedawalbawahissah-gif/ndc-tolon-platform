@@ -153,7 +153,7 @@ export function Pager({
 }) {
   if (pages <= 1) return null;
   return (
-    <nav className="mt-6 flex gap-4 text-sm font-medium" aria-label="Pages">
+    <nav className="mt-6 flex gap-4 text-sm font-medium" aria-label={text.pagesLabel}>
       {page > 1 && <Link href={href(page - 1)}>{text.previous}</Link>}
       <span className="text-secondary">
         {page} / {pages}

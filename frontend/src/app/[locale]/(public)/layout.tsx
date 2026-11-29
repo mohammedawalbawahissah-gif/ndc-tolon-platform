@@ -5,7 +5,8 @@ import { Footer } from "@/components/public/footer";
 import { Header } from "@/components/public/header";
 import { PageCounter } from "@/components/public/page-counter";
 import { Container } from "@/components/ui/container";
-import { getDictionary } from "@/i18n";
+import { dagHasDrafts, getDictionary } from "@/i18n";
+import { en } from "@/i18n/en";
 import { isLocale } from "@/i18n/config";
 import { publicFind, type SiteInfo } from "@/services/public";
 
@@ -26,10 +27,17 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
         {text.skipToContent}
       </a>
       <Header locale={locale} text={text} />
-      {isFallback && (
-        <p lang="en" role="status" className="bg-surface px-4 py-2 text-center text-sm">
-          Dagbani wording is still being added and reviewed. Anything not yet translated is shown in English.
-        </p>
+      {locale === "dag" && (dagHasDrafts || isFallback) && (
+        // Said in both languages until a Dagbani speaker has approved the wording.
+        <div role="status" className="bg-surface px-4 py-2 text-center text-sm">
+          {dagHasDrafts && (
+            <>
+              <p>{text.translationNotice}</p>
+              <p lang="en">{en.translationNotice}</p>
+            </>
+          )}
+          {isFallback && <p lang="en">Anything not yet translated into Dagbani is shown in English.</p>}
+        </div>
       )}
       {info && info.announcements.length > 0 && (
         <aside aria-label={text.announcements} className="bg-brand-light text-brand-dark">

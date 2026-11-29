@@ -8,6 +8,7 @@ import { site } from "@/config/site";
 import { isLocale, locales } from "@/i18n/config";
 
 export const metadata: Metadata = {
+  icons: { icon: site.partyLogo || "/brand/tab.svg" },
   title: { default: site.name, template: `%s | ${site.shortName}` },
   robots: { index: false, follow: false }, // remove at go-live approval
 };

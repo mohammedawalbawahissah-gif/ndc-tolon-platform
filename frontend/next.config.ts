@@ -1,8 +1,17 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import type { NextConfig } from "next";
 
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
+// The official party logo, if the client's file has been placed in public/brand/.
+const logo = ["svg", "png", "webp", "jpg"]
+  .map((type) => `/brand/logo.${type}`)
+  .find((path) => existsSync(join(__dirname, "public", path)));
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_PARTY_LOGO: logo ?? "" },
   // Django URLs end in a slash; stop Next.js from stripping it.
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,

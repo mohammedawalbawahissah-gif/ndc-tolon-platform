@@ -9,6 +9,8 @@ export function getDictionary(locale: Locale): { text: Dictionary; isFallback: b
 }
 
 /** For lang="en" on a label that has no Dagbani wording yet, so screen readers pronounce it right. */
+export { dagHasDrafts } from "./dag";
+
 export function englishOnly(locale: Locale, key: keyof Dictionary): "en" | undefined {
   return locale === "dag" && !(key in dag) ? "en" : undefined;
 }

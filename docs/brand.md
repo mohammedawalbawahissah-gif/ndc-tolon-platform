@@ -13,7 +13,7 @@ choice. Replace them if the party supplies official values.
 | --- | --- | --- |
 | Red | `#CE1126` | Home panel, buttons, current menu item |
 | Green | `#006B3F` | Page title bands, events |
-| Black | `#000000` | Menu, footer |
+| Black | `#000000` | Menu |
 | White | `#FFFFFF` | Page background |
 | Mist | `#F2F4F1` | Cards |
 
@@ -24,10 +24,18 @@ Noto Sans, one family: narrow and heavy for headings, normal for reading. It has
 letters ɛ ɔ ŋ ɣ ʒ, which many display fonts lack. It is served from the site, not a third party.
 
 ## Marks
-- The four-strip square beside "Tolon" is a **digital wordmark we made**, not a party symbol.
-  Confirm the party permits it.
-- The umbrella symbol has not been drawn or copied. When the client supplies the official file,
-  put it in `frontend/public/brand/` and set `partyLogo` in `frontend/src/config/site.ts`.
+- The mark is the party's umbrella logo, **from the official file only**. Save it as
+  `frontend/public/brand/logo.png` (or `.svg`, `.webp`, `.jpg`) and restart or redeploy. It then
+  appears in the header, home page, footer, portal, sign-in page and browser tab. A square file of
+  at least 512 pixels with a transparent background works best.
+- The current file was supplied by the client. It has only been trimmed and resized.
+- No box is drawn behind the logo. The footer is light so that its black parts stay visible.
+- Excel and PDF exports do not carry the logo.
+
+## Home page photograph
+`frontend/public/images/hero.jpg`, supplied by the client on 29 November 2026.
+**Still to confirm before launch:** where it was taken, who took it, and permission to use it
+(and any credit line they require).
 
 ## Words and pictures
 - Home headline: the party motto, "Unity, Stability and Development" (from the 2014 party

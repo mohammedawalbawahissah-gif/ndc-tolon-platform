@@ -99,11 +99,11 @@ export function EnquiryForm({ locale, text }: { locale: Locale; text: Dictionary
   ];
   return (
     <form method="post" onSubmit={form.submit} className="mt-3 max-w-md space-y-4">
-      <Select label={text.messageType} name="kind" required options={[
+      <Select label={text.messageType} name="kind" required placeholder={text.choose} options={[
         { value: "enquiry", label: text.enquiry },
         { value: "feedback", label: text.feedback },
       ]} />
-      <Select label={text.subject} name="category" required
+      <Select label={text.subject} name="category" required placeholder={text.choose}
         options={categories.map(([value, label]) => ({ value, label }))} />
       <Input label={text.fullName} name="name" required maxLength={150} error={firstMessage(form.errors.name)} />
       <Input label={text.phone} name="phone" type="tel" hint={text.contactNotice}
