@@ -60,3 +60,13 @@ class LoginFailure(models.Model):
 
     key = models.CharField(max_length=64, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TwoFactor(models.Model):
+    """An authenticator-app secret. Recovery codes are stored only as hashes."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="two_factor")
+    secret_enc = models.TextField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_step = models.BigIntegerField(default=0)  # a code cannot be used twice
+    recovery_codes = models.JSONField(default=list, blank=True)

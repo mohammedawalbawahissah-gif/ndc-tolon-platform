@@ -1,8 +1,8 @@
 import { apiPost } from "@/lib/api/client";
 import type { Me } from "@/types/api";
 
-export const signIn = (identifier: string, password: string) =>
-  apiPost<Me>("auth/login/", { identifier, password });
+export const signIn = (identifier: string, password: string, code = "") =>
+  apiPost<Me>("auth/login/", { identifier, password, code });
 
 export const signOut = () => apiPost<void>("auth/logout/");
 

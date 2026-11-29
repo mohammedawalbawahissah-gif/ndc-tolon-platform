@@ -1,5 +1,7 @@
 """Settings shared by every environment."""
 
+import os
+
 import dj_database_url
 
 from config import env
@@ -20,10 +22,25 @@ INSTALLED_APPS = [
     "apps.organization",
     "apps.access",
     "apps.audit",
+    "apps.media_library",
+    "apps.leadership",
+    "apps.publications",
+    "apps.events",
+    "apps.contact",
+    "apps.notifications",
+    "apps.website",
+    "apps.reports",
+    "apps.documents",
+    "apps.meetings",
+    "apps.tasks",
+    "apps.communications",
+    "apps.membership",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.RequestSizeLimitMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -107,4 +124,29 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",  # fixed, so every environment generates the same file
+    "ENUM_NAME_OVERRIDES": {
+        "LanguageEnum": "apps.core.models.Language.choices",
+        "ConsentMethodEnum": "apps.membership.models.CONSENT_METHODS",
+    },
 }
+
+# Uploaded files are private. They are served only by views that check access.
+MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT") or BASE_DIR / "media_private"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+MAX_REQUEST_BYTES = 11 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+
+# How many reverse proxies in front of Django add to X-Forwarded-For.
+TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT") or 0)
+
+# Membership register: "off", "test" (made-up records only) or "live".
+MEMBERSHIP_MODE = os.environ.get("MEMBERSHIP_MODE", "off")
+MEMBERSHIP_MINIMUM_AGE = int(os.environ.get("MEMBERSHIP_MINIMUM_AGE") or 18)
+
+# Retention periods in months. Zero means none has been approved: nothing is removed.
+RETENTION_MEMBERS_MONTHS = int(os.environ.get("RETENTION_MEMBERS_MONTHS") or 0)
+RETENTION_ENQUIRIES_MONTHS = int(os.environ.get("RETENTION_ENQUIRIES_MONTHS") or 0)
+RETENTION_REGISTRATIONS_MONTHS = int(os.environ.get("RETENTION_REGISTRATIONS_MONTHS") or 0)
+
+# Whether super administrators and sensitive roles must use two-step sign-in.
+REQUIRE_TWO_FACTOR = os.environ.get("REQUIRE_TWO_FACTOR", "false").lower() == "true"

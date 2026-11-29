@@ -9,6 +9,8 @@ __pycache__/
 *.pyc
 backend/staticfiles/
 backend/media/
+backend/media_private/
+backups/
 .ruff_cache/
 
 # Node

@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.ruff_cache/
+media_private/
+staticfiles/
+backups/
+*.dump
+*.csv
+*.xlsx

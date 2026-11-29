@@ -1,0 +1,61 @@
+# Officer guide
+
+Draft for training. Check it against the screens during the first session.
+The portal is at `<website>/portal`. It is in English. You only see what your role allows.
+
+## Signing in
+
+1. Sign in with your email or phone number and your password.
+2. First time: you are asked to replace your temporary password (at least 12 characters).
+3. Roles with sensitive access must set up two-step sign-in: install an authenticator app, open
+   **Security**, scan the code, type the six digits and **save the recovery codes**.
+4. You are signed out after 60 minutes without activity.
+
+Forgotten password: ask an administrator, who gives you a temporary one (valid 48 hours).
+Never share an account.
+
+## Administrators
+
+- **Add officer** under Organisation > Officers. Give the temporary password privately.
+- **Give role** on the officer's page. Choose the role and, where asked, the Electoral Area or
+  Branch. Sensitive roles wait for the Secretary under **Role approvals**.
+- When someone leaves a position, remove their role the same day.
+- **Reset two-step sign-in** for a lost phone, only after confirming who is asking.
+- Electoral Areas, Branches and positions: official names only. Deactivate, never delete.
+
+## Website editors and approvers
+
+- **News and statements**: create the record, add the English wording, **Save wording**,
+  **Send for review**. A different person approves it, then publishes it.
+- Changing approved wording takes it off the website until it is approved again.
+- Dagbani wording is entered separately and approved separately. Until then the Dagbani site
+  shows the English text. Do not paste machine translation without a fluent reviewer.
+- **Photos and videos**: describe each photo. Publish only with the consent of the people shown,
+  and take extra care with children. Location data is removed from uploads.
+- **Leadership profiles**: only confirmed people, with their consent.
+- **Website messages**: answer by phone or email, then mark the message resolved. The platform
+  sends nothing outside itself.
+
+## Branch and Electoral Area officers
+
+- **Monthly reports**: save a draft, then **Submit for review**. If it is returned, read the
+  comment, correct it and submit again.
+- **Meetings**, **Documents**, **Tasks** and **Notices** are under Work.
+  Never upload a membership list as a document.
+
+## Membership (only when switched on)
+
+- Record a person only with their consent, after they have seen the privacy notice. Record how
+  and when they agreed, and the notice version.
+- Opening a member's record is logged.
+- A withdrawal or removal request is acted on promptly: **withdraw consent** or **remove data**.
+- Export only when there is no other way, give the true reason, keep the file off shared devices
+  and delete it when the task is done.
+- Import from CSV (technical officer): run `python manage.py import_members file.csv --officer
+  <email>` to check, then add `--apply`. Delete the file afterwards.
+
+## If something goes wrong
+
+Lost device, shared password, a list sent to the wrong person, or anything unexpected on the
+website: tell the Secretary and the IT Administrator at once. Do not try to hide or tidy it.
+See `security.md`.

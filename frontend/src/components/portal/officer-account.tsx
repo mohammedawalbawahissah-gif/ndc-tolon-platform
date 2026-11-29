@@ -8,7 +8,7 @@ import { TemporaryPassword } from "@/components/portal/temporary-password";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { ApiRequestError } from "@/lib/api/client";
+import { ApiRequestError, apiPost } from "@/lib/api/client";
 import { resetPassword, setActive, updateOfficer } from "@/services/officers";
 import type { ApiError, Officer } from "@/types/api";
 
@@ -71,6 +71,14 @@ export function OfficerAccount({ officer }: { officer: Officer }) {
               }}
             />
           )}
+          <ConfirmButton
+            label="Reset two-step sign-in"
+            question="Only if the officer lost their phone and recovery codes."
+            action={async () => {
+              await apiPost(`accounts/users/${officer.id}/reset-two-factor/`);
+              router.refresh();
+            }}
+          />
           <ConfirmButton
             key={String(officer.is_active)}
             label={officer.is_active ? "Deactivate" : "Reactivate"}

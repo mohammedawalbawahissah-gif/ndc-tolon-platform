@@ -1,5 +1,7 @@
 from rest_framework.permissions import BasePermission
 
+from apps.accounts import two_factor
+
 from . import services
 
 
@@ -12,7 +14,12 @@ class IsReadyOfficer(BasePermission):
         user = request.user
         if not (user and user.is_authenticated and user.is_active):
             return False
-        return not user.must_change_password
+        if user.must_change_password:
+            return False
+        if two_factor.must_enrol(user):
+            self.message = "Set up two-step sign-in first."
+            return False
+        return True
 
 
 class ScopedPermissions(IsReadyOfficer):

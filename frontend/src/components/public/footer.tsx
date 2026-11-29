@@ -1,12 +1,44 @@
+import Link from "next/link";
+
 import { Container } from "@/components/ui/container";
 import { site } from "@/config/site";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/en";
+import type { SiteInfo } from "@/services/public";
 
-export function Footer({ note }: { note: string }) {
+export function Footer({ locale, text, info }: { locale: Locale; text: Dictionary; info: SiteInfo | null }) {
+  const social = info
+    ? [
+        ["Facebook", info.facebook_url],
+        ["X", info.x_url],
+        ["Instagram", info.instagram_url],
+        ["TikTok", info.tiktok_url],
+        ["YouTube", info.youtube_url],
+        ["WhatsApp", info.whatsapp_url],
+      ].filter(([, url]) => url.startsWith("https://"))
+    : [];
   return (
     <footer className="bg-foreground mt-auto text-white">
-      <Container className="py-8 text-sm">
+      <Container className="space-y-2 py-8 text-sm">
         <p className="font-semibold">{site.name}</p>
-        <p className="mt-2 opacity-80">{note}</p>
+        {info && <p className="opacity-80">{[info.phone, info.email].filter(Boolean).join(" · ")}</p>}
+        {social.length > 0 && (
+          <ul className="flex flex-wrap gap-4" aria-label={text.followUs}>
+            {social.map(([name, url]) => (
+              <li key={name}>
+                <a href={url} rel="noopener noreferrer" target="_blank" className="underline">
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p>
+          <Link href={`/${locale}/privacy`} className="underline">
+            {text.privacy}
+          </Link>
+        </p>
+        <p className="opacity-80">{text.footerNote}</p>
       </Container>
     </footer>
   );

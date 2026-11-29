@@ -1,5 +1,7 @@
 """Authorization. One grant must supply BOTH the permission and the scope."""
 
+from django.apps import apps
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.db import transaction
 from django.db.models import Q
@@ -12,6 +14,7 @@ from apps.organization.models import Level
 from .models import Role, RoleGrant
 
 APPROVE = "access.approve_sensitive_grant"
+User = get_user_model()
 
 
 def _in_force() -> Q:
@@ -50,9 +53,7 @@ def constituency_permissions(user) -> list[str]:
     if not (user.is_active and not user.must_change_password):
         return []
     if user.is_superuser:
-        perms = Permission.objects.filter(
-            content_type__app_label__in=["accounts", "access", "organization", "audit"]
-        )
+        perms = Permission.objects.filter(content_type__app_label__in=our_app_labels())
     else:
         perms = Permission.objects.filter(
             pk__in=RoleGrant.objects.filter(_in_force(), user=user, level=Level.CONSTITUENCY).values(
@@ -77,23 +78,85 @@ def may_revoke(actor, grant: RoleGrant) -> bool:
     return not grant.role.is_sensitive or has_constituency_permission(actor, APPROVE)
 
 
-def scope_q(user, perm: str, *, area: str | None = None, branch: str | None = None) -> Q:
+def scope_q(user, perm: str, *, area=None, branch=None) -> Q:
     """Filter for the records the officer may reach with `perm`.
 
     `area` and `branch` name the lookups on the model being filtered that hold
-    its Electoral Area id and Branch id. Scope flows downward only.
+    its Electoral Area id and Branch id. Either may be a tuple of lookups (for
+    example a record's own area and its branch's area). Scope flows downward only.
     """
     if has_constituency_permission(user, perm):
         return Q()
     grants = grants_with(user, perm)
     allowed = Q(pk__in=[])  # nothing
-    if area:
-        ids = grants.filter(level=Level.ELECTORAL_AREA).values("electoral_area_id")
-        allowed |= Q(**{f"{area}__in": ids})
-    if branch:
-        ids = grants.filter(level=Level.BRANCH).values("branch_id")
-        allowed |= Q(**{f"{branch}__in": ids})
+    for lookups, level, column in (
+        (area, Level.ELECTORAL_AREA, "electoral_area_id"),
+        (branch, Level.BRANCH, "branch_id"),
+    ):
+        if not lookups:
+            continue
+        ids = grants.filter(level=level).values(column)
+        for lookup in (lookups,) if isinstance(lookups, str) else lookups:
+            allowed |= Q(**{f"{lookup}__in": ids})
     return allowed
+
+
+def may_act_on_unit(user, perm: str, *, area=None, branch=None) -> bool:
+    """Whether `perm` covers this unit. No unit means constituency-wide."""
+    if has_constituency_permission(user, perm):
+        return True
+    grants = grants_with(user, perm)
+    if branch is not None:
+        return grants.filter(
+            Q(level=Level.BRANCH, branch=branch)
+            | Q(level=Level.ELECTORAL_AREA, electoral_area=branch.electoral_area_id)
+        ).exists()
+    if area is not None:
+        return grants.filter(level=Level.ELECTORAL_AREA, electoral_area=area).exists()
+    return False
+
+
+def our_app_labels() -> list[str]:
+    return [config.label for config in apps.get_app_configs() if config.name.startswith("apps.")]
+
+
+def all_permissions(user) -> list[str]:
+    """Everything the officer holds in any scope. For menus only."""
+    if not (user.is_active and not user.must_change_password):
+        return []
+    if user.is_superuser:
+        perms = Permission.objects.filter(content_type__app_label__in=our_app_labels())
+    else:
+        perms = Permission.objects.filter(
+            pk__in=RoleGrant.objects.filter(_in_force(), user=user).values("role__permissions")
+        )
+    return sorted(f"{app}.{code}" for app, code in perms.values_list("content_type__app_label", "codename"))
+
+
+def officers_with(perm: str, *, area=None, branch=None):
+    """Active officers whose grant gives `perm` over this unit. Used for notifications."""
+    app_label, codename = perm.split(".")
+    scope = Q(level=Level.CONSTITUENCY)
+    if branch is not None:
+        scope |= Q(level=Level.BRANCH, branch=branch)
+        area = branch.electoral_area
+    if area is not None:
+        scope |= Q(level=Level.ELECTORAL_AREA, electoral_area=area)
+    grants = RoleGrant.objects.filter(
+        _in_force(),
+        scope,
+        role__permissions__codename=codename,
+        role__permissions__content_type__app_label=app_label,
+    )
+    return User.objects.filter(is_active=True, pk__in=grants.values("user_id"))
+
+
+def holds_sensitive_access(user) -> bool:
+    """Super administrators and holders of a sensitive role that is in force."""
+    return (
+        user.is_superuser
+        or RoleGrant.objects.filter(_in_force(), user=user, role__is_sensitive=True).exists()
+    )
 
 
 def is_protected_account(user) -> bool:

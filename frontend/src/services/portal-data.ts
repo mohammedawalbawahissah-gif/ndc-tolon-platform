@@ -10,6 +10,7 @@ import type { Me, Officer, Page, Role, RoleGrant, Unit } from "@/types/api";
 export async function requireReadyOfficer(): Promise<Me> {
   const me = await requireOfficer();
   if (me.must_change_password) redirect("/portal/change-password");
+  if (me.must_set_up_two_factor) redirect("/portal/security");
   return me;
 }
 

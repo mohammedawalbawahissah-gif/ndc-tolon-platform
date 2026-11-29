@@ -1,12 +1,18 @@
 """One error shape for the whole API: {code, message, fields}."""
 
 from django.core.exceptions import PermissionDenied
+from django.db import IntegrityError
+from django.db.models import ProtectedError
 from django.http import Http404
 from rest_framework import exceptions
 from rest_framework.views import exception_handler as drf_exception_handler
 
 
 def exception_handler(exc, context):
+    if isinstance(exc, (IntegrityError, ProtectedError)):
+        exc = exceptions.ValidationError(
+            {"non_field_errors": ["This conflicts with another record, or the record is still in use."]}
+        )
     if isinstance(exc, Http404):
         exc = exceptions.NotFound()
     elif isinstance(exc, PermissionDenied):

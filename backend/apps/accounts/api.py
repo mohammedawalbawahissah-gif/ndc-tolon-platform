@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -10,15 +11,16 @@ from django.views.decorators.debug import sensitive_post_parameters
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, Throttled
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.permissions import ScopedPermissions
-from apps.access.services import _in_force, constituency_permissions
+from apps.access.services import _in_force, all_permissions, constituency_permissions
 from apps.audit.services import record
 
-from . import services, throttle
+from . import services, throttle, two_factor
 from .identifiers import normalize_email, normalize_phone
 from .models import User
 
@@ -26,6 +28,9 @@ from .models import User
 class LoginSerializer(serializers.Serializer):
     identifier = serializers.CharField(max_length=254, help_text="Email address or phone number")
     password = serializers.CharField(max_length=128, trim_whitespace=False)
+    code = serializers.CharField(
+        max_length=20, required=False, allow_blank=True, help_text="Two-step sign-in code, if set up"
+    )
 
 
 class PasswordChangeSerializer(serializers.Serializer):
@@ -43,14 +48,28 @@ class MyRoleSerializer(serializers.Serializer):
 class MeSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
     permissions = serializers.SerializerMethodField()
+    any_permissions = serializers.SerializerMethodField()
+    must_set_up_two_factor = serializers.SerializerMethodField()
+    membership_mode = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ["id", "first_name", "last_name", "email", "phone", "is_superuser",
-                  "must_change_password", "roles", "permissions"]  # fmt: skip
+                  "must_change_password", "roles", "permissions", "any_permissions",
+                  "must_set_up_two_factor", "membership_mode"]  # fmt: skip
+
+    def get_must_set_up_two_factor(self, user) -> bool:
+        return two_factor.must_enrol(user)
+
+    def get_membership_mode(self, user) -> str:
+        return settings.MEMBERSHIP_MODE
 
     def get_permissions(self, user) -> list[str]:
         return constituency_permissions(user)
+
+    def get_any_permissions(self, user) -> list[str]:
+        """Held in any scope. For menus; each endpoint still checks scope."""
+        return all_permissions(user)
 
     @extend_schema_field(MyRoleSerializer(many=True))
     def get_roles(self, user):
@@ -76,7 +95,7 @@ class CsrfView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-@method_decorator([never_cache, csrf_protect, sensitive_post_parameters("password")], name="dispatch")
+@method_decorator([never_cache, csrf_protect, sensitive_post_parameters("password", "code")], name="dispatch")
 class LoginView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -100,6 +119,14 @@ class LoginView(APIView):
                 record("auth.login_failed", request=request)
                 # One message for every cause, so accounts cannot be discovered.
                 return error("invalid_credentials", "Those sign-in details are not correct.", 400)
+            if two_factor.enabled(user):
+                code = serializer.validated_data.get("code", "")
+                if not code:
+                    return error("two_factor_required", "Enter the code from your authenticator app.", 400)
+                if not two_factor.verify(user, code):
+                    throttle.add_failure(key)
+                    record("auth.two_factor_failed", target=user, request=request)
+                    return error("invalid_code", "That code is not correct.", 400)
             throttle.clear(key)
 
         login(request._request, user)
@@ -171,6 +198,128 @@ class PasswordChangeView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class TwoFactorStateSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    required = serializers.BooleanField()
+    recovery_codes_left = serializers.IntegerField()
+
+
+class PasswordSerializer(serializers.Serializer):
+    password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+
+class CodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=20)
+
+
+class TwoFactorSetupSerializer(serializers.Serializer):
+    secret = serializers.CharField()
+    qr_svg = serializers.CharField()
+
+
+class RecoveryCodesSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
+
+
+def field_error(field: str, message: str) -> Response:
+    return Response(
+        {"code": "invalid", "message": "Please correct the errors below.", "fields": {field: [message]}},
+        status=400,
+    )
+
+
+class TwoFactorView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=TwoFactorStateSerializer)
+    def get(self, request):
+        device = getattr(request.user, "two_factor", None)
+        return Response(
+            {
+                "enabled": two_factor.enabled(request.user),
+                "required": two_factor.required(request.user),
+                "recovery_codes_left": len(device.recovery_codes) if device else 0,
+            }
+        )
+
+
+class _TwoFactorChange(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def ready(self, request):
+        if request.user.must_change_password:
+            raise PermissionDenied("Change your temporary password first.")
+
+    def password_ok(self, request, password: str) -> bool:
+        key = throttle.key_for(f"2fa:{request.user.pk}")
+        with transaction.atomic():
+            throttle.lock(key)
+            if throttle.is_locked(key):
+                raise Throttled(detail="Too many attempts. Try again in 15 minutes.")
+            if request.user.check_password(password):
+                throttle.clear(key)
+                return True
+            throttle.add_failure(key)
+        return False
+
+
+@method_decorator([never_cache, sensitive_post_parameters()], name="dispatch")
+class TwoFactorSetupView(_TwoFactorChange):
+    @extend_schema(request=PasswordSerializer, responses=TwoFactorSetupSerializer)
+    def post(self, request):
+        self.ready(request)
+        data = PasswordSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if two_factor.enabled(request.user):
+            return error("already_set_up", "Two-step sign-in is already set up.", 400)
+        if not self.password_ok(request, data.validated_data["password"]):
+            return field_error("password", "The password is not correct.")
+        return Response(two_factor.start(request.user))
+
+
+@method_decorator([never_cache, sensitive_post_parameters()], name="dispatch")
+class TwoFactorConfirmView(_TwoFactorChange):
+    @extend_schema(request=CodeSerializer, responses=RecoveryCodesSerializer)
+    def post(self, request):
+        self.ready(request)
+        data = CodeSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        codes = two_factor.confirm(request.user, data.validated_data["code"])
+        if codes is None:
+            return field_error("code", "That code is not correct. Check the time on your phone.")
+        record("auth.two_factor_enabled", actor=request.user, target=request.user, request=request)
+        return Response({"recovery_codes": codes})
+
+
+class TwoFactorDisableSerializer(PasswordSerializer):
+    code = serializers.CharField(max_length=20)
+
+
+@method_decorator([never_cache, sensitive_post_parameters()], name="dispatch")
+class TwoFactorDisableView(_TwoFactorChange):
+    @extend_schema(request=TwoFactorDisableSerializer, responses={204: None})
+    def post(self, request):
+        self.ready(request)
+        data = TwoFactorDisableSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if two_factor.required(request.user):
+            return error("required", "Your role requires two-step sign-in.", 400)
+        if not self.password_ok(request, data.validated_data["password"]):
+            return field_error("password", "The password is not correct.")
+        key = throttle.key_for(f"2fa-code:{request.user.pk}")
+        with transaction.atomic():
+            throttle.lock(key)
+            if throttle.is_locked(key):
+                raise Throttled(detail="Too many attempts. Try again in 15 minutes.")
+            if not two_factor.verify(request.user, data.validated_data["code"]):
+                throttle.add_failure(key)
+                return field_error("code", "That code is not correct.")
+            throttle.clear(key)
+        two_factor.remove(request.user)
+        record("auth.two_factor_disabled", actor=request.user, target=request.user, request=request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class OfficerSerializer(serializers.ModelSerializer):
     email = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     phone = serializers.CharField(required=False, allow_null=True, allow_blank=True)
@@ -227,6 +376,7 @@ class OfficerViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         "reset_password": "accounts.change_user",
         "activate": "accounts.change_user",
         "deactivate": "accounts.change_user",
+        "reset_two_factor": "accounts.change_user",
     }
 
     def filter_queryset(self, queryset):
@@ -275,6 +425,16 @@ class OfficerViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         user = self.get_object()
         password = services.reset_password(actor=request.user, user=user, request=request)
         return self._with_password(user, password)
+
+    @extend_schema(request=None, responses={204: None})
+    @action(detail=True, methods=["post"], url_path="reset-two-factor")
+    def reset_two_factor(self, request, pk=None):
+        """For a lost phone. The same guard as password reset applies."""
+        user = self.get_object()
+        services.ensure_may_manage(request.user, user)
+        two_factor.remove(user)
+        record("auth.two_factor_reset", actor=request.user, target=user, request=request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _set_active(self, request, active):
         user = services.set_active(actor=request.user, user=self.get_object(), active=active, request=request)

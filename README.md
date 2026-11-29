@@ -1,12 +1,20 @@
 # NDC Tolon Digital Platform
 
-Developed by Wolbi Royal. Status: Milestone 1 (sign-in, roles, organization, audit) with officer and role screens.
+Developed by Wolbi Royal. Status: all planned features are built and tested locally. Not yet
+deployed, not independently reviewed, and awaiting client content, decisions and sign-off.
+
+Public website (English and Dagbani), officer portal with roles and two-step sign-in, news and
+approval, events, media, leadership, website messages, reports, tasks, meetings, documents,
+notices, membership register (switched off in production), summary figures and exports.
 
 - `backend/` Django 5.2 + Django REST Framework + PostgreSQL
 - `frontend/` Next.js + TypeScript + Tailwind CSS
-- `docs/` decisions and the API schema (`openapi.yaml`)
+- `docs/` [deployment](docs/deployment.md), [backups](docs/backups.md),
+  [officer guide](docs/officer-guide.md), [security](docs/security.md),
+  [decisions](docs/decisions.md) and the API schema (`openapi.yaml`)
 
-After changing the API: `python manage.py spectacular --file ..\docs\openapi.yaml`, then
+After changing the API: `python manage.py spectacular --validate --fail-on-warn --file ..\docs\openapi.yaml
+--settings=config.settings.test`, then
 `npm run api:types` in `frontend/`.
 
 ## Needs
@@ -44,5 +52,5 @@ Public site: http://localhost:3000 · Portal: http://localhost:3000/portal · AP
 
 ## Checks
 
-    cd backend  &&  python manage.py test  &&  ruff check .
+    cd backend  &&  python manage.py test --settings=config.settings.test  &&  ruff check .  &&  ruff format --check .
     cd frontend &&  npm run lint  &&  npm run typecheck  &&  npm run build

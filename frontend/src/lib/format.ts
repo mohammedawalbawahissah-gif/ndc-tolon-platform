@@ -10,3 +10,6 @@ export const when = (iso: string) =>
 
 export const firstMessage = (value: ApiError["fields"][string] | undefined) =>
   Array.isArray(value) ? value.join(" ") : value;
+
+export const day = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Accra" }).format(new Date(iso));
