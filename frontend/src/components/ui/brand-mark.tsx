@@ -8,13 +8,17 @@ export function PartyLogo({ className }: { className: string }) {
   return <img src={site.partyLogo} alt="NDC party logo" className={`object-contain ${className}`} />;
 }
 
-export function BrandMark({ sub = "NDC Constituency" }: { sub?: string }) {
+/** The logo and the website's name, set on two lines. `sub` adds a smaller third line. */
+export function BrandMark({ sub }: { sub?: string }) {
   return (
     <span className="flex items-center gap-3">
-      <PartyLogo className="h-14 w-auto max-w-24" />
-      <span className="flex flex-col leading-none">
-        <span className="text-3xl font-black [font-stretch:65%]">Tolon</span>
-        <span className="text-secondary mt-1 text-xs font-semibold">{sub}</span>
+      <PartyLogo className="h-14 w-auto max-w-24 shrink-0" />
+      <span className="flex flex-col leading-tight">
+        <span className="text-xl font-black [font-stretch:68%] sm:text-2xl">
+          <span className="block">National Democratic Congress</span>
+          <span className="text-brand-dark block">Tolon Constituency</span>
+        </span>
+        {sub && <span className="text-secondary mt-0.5 text-xs font-semibold">{sub}</span>}
       </span>
     </span>
   );

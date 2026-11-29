@@ -20,7 +20,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/leade
         </Link>
       </p>
       {person.photo_url && (
-        <Picture src={person.photo_url} alt={person.full_name} className="mt-6 aspect-square w-48" />
+        <Picture src={person.photo_url} alt={person.full_name} className="mt-6 aspect-square w-48 object-top" />
       )}
       <ul className="mt-4 space-y-2">
         {person.offices.map((office) => (

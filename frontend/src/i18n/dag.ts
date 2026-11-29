@@ -9,7 +9,6 @@ export const dag: Partial<Dictionary> = {
   languageLabel: "Zuliya",
   skipToContent: "Yaɣima n-chaŋ yɛlikpana maa",
   menuLabel: "Yiŋa dundɔŋ ni",
-  brandLine: "NDC Constituency",
   translationNotice: "Dagbani yɛtɔɣa ŋɔ nyɛla kɔmpiuta ni lɛbigi shɛli, bɛ na lihirimi.",
   choose: "Piima",
   pagesLabel: "Yaɣa",

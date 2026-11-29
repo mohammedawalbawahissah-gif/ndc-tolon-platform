@@ -62,3 +62,17 @@ Never share an account.
 Lost device, shared password, a list sent to the wrong person, or anything unexpected on the
 website: tell the Secretary and the IT Administrator at once. Do not try to hide or tidy it.
 See `security.md`.
+
+## Loading the executive list from a spreadsheet
+For whoever runs the server. From `backend/`:
+
+    python manage.py import_executives "list.xlsx" --dry-run
+    python manage.py import_executives "list.xlsx" --publish
+
+Only the S/N, NAME and POSITION columns are read. `--publish-phones` also reads CONTACT and puts
+every number on the public profiles: use it only with each person's agreement. To remove one,
+clear the public phone on that leader's profile in the portal. Without `--publish` the profiles are saved as
+drafts. `--publish` shows them at once, without the usual second-person approval, and is recorded
+in the activity log. Also: `--secretary-name`, `--secretary-photo`, `--secretary-bio` (a text
+file) and `--end-others` (end constituency offices not in the list). Keep the spreadsheet out of
+the project folder: it holds identity numbers and phone numbers.

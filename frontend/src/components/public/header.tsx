@@ -26,8 +26,8 @@ export function Header({ locale, text }: { locale: Locale; text: Dictionary }) {
     <header>
       <div className="accent-band" aria-hidden="true" />
       <Container className="flex flex-wrap items-center justify-between gap-3 py-3 md:py-4">
-        <Link href={`/${locale}`} aria-label={site.shortName}>
-          <BrandMark sub={text.brandLine} />
+        <Link href={`/${locale}`} aria-label={site.name}>
+          <BrandMark />
         </Link>
         <LanguageSwitcher current={locale} label={text.languageLabel} />
       </Container>

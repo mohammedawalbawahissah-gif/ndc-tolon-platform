@@ -124,7 +124,7 @@ export function LeaderList({
           // The whole card is clickable through the stretched link on the name.
           className={`${card} border-t-green hover:border-t-brand relative`}
         >
-          {leader.photo_url && <Picture src={leader.photo_url} alt="" className="mb-4 aspect-square w-full" />}
+          {leader.photo_url && <Picture src={leader.photo_url} alt="" className="mb-4 aspect-square w-full object-top" />}
           <h3 className="font-semibold">
             <Link
               href={`/${locale}/leadership/profile/${leader.id}`}

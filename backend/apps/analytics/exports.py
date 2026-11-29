@@ -10,7 +10,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 
 from apps.membership.api import spreadsheet_safe
 
-TITLE = "NDC Tolon Constituency: summary"
+TITLE = "National Democratic Congress Tolon Constituency: summary"
 
 
 def cell(value):

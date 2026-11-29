@@ -7,7 +7,7 @@ import { site } from "@/config/site";
 
 export const metadata: Metadata = {
   icons: { icon: site.partyLogo || "/brand/tab.svg" },
-  title: "Administrative portal",
+  title: { default: `Officer portal | ${site.name}`, template: `%s | ${site.name}` },
   robots: { index: false, follow: false },
 };
 

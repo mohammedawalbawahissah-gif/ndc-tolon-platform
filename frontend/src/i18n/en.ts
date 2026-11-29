@@ -2,7 +2,6 @@ export const en = {
   languageLabel: "Language",
   skipToContent: "Skip to content",
   menuLabel: "Main menu",
-  brandLine: "NDC Constituency",
   translationNotice: "The Dagbani wording is a machine draft and is still being checked.",
   choose: "Choose…",
   pagesLabel: "Pages",

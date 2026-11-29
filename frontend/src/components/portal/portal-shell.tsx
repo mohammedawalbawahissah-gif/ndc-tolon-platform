@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { SignOutButton } from "@/components/portal/sign-out-button";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { site } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { menuFor } from "@/config/menu";
 import type { Me } from "@/types/api";
@@ -48,7 +49,7 @@ export function PortalShell({ me, title, children }: { me: Me; title: string; ch
       <header className="border-border bg-background border-b print:hidden">
         <div className="accent-band" aria-hidden="true" />
         <Container className="flex items-center justify-between gap-3 py-3">
-          <Link href="/portal" aria-label="Tolon portal home">
+          <Link href="/portal" aria-label={`${site.name}: officer portal home`}>
             <BrandMark sub="Officer portal" />
           </Link>
           <SignOutButton />
