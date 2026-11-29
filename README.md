@@ -1,10 +1,13 @@
 # NDC Tolon Digital Platform
 
-Developed by Wolbi Royal. Status: Milestone 0 (foundation).
+Developed by Wolbi Royal. Status: Milestone 1 (sign-in, roles, organization, audit).
 
 - `backend/` Django 5.2 + Django REST Framework + PostgreSQL
 - `frontend/` Next.js + TypeScript + Tailwind CSS
-- `docs/` decisions
+- `docs/` decisions and the API schema (`openapi.yaml`)
+
+After changing the API: `python manage.py spectacular --file ..\docs\openapi.yaml`, then
+`npm run api:types` in `frontend/`.
 
 ## Needs
 Git, Python 3.12 or later, Node.js 22 LTS, PostgreSQL 16 or later.
@@ -33,6 +36,8 @@ Public site: http://localhost:3000 · Portal: http://localhost:3000/portal · AP
     createdb -U postgres -h localhost ndc_tolon
     python scripts\init_env.py
     python manage.py migrate
+    python manage.py sync_roles
+    python manage.py create_admin
 
     cd ..\frontend
     npm ci

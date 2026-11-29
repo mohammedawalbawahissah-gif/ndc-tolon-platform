@@ -1,3 +1,7 @@
-/* Hand-written for Milestone 0. From Milestone 1, generate types from the
-   OpenAPI schema instead. */
-export type Health = { status: "ok" | "unavailable" };
+/* Shapes come from the OpenAPI schema. Regenerate with `npm run api:types`. */
+import type { components } from "./schema";
+
+export type Me = components["schemas"]["Me"];
+export type Health = components["schemas"]["Health"];
+
+export type ApiError = { code: string; message: string; fields: Record<string, string[] | string> };

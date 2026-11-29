@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path("api/v1/public/", include("apps.core.urls")),
+    path("api/v1/", include("config.api_urls")),
 ]
 
 # Django admin and API docs are developer tools: local development only.

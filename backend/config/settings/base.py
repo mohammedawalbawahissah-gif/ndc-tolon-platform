@@ -17,6 +17,9 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.core",
     "apps.accounts",
+    "apps.organization",
+    "apps.access",
+    "apps.audit",
 ]
 
 MIDDLEWARE = [
@@ -52,6 +55,14 @@ TEMPLATES = [
 DATABASES = {"default": dj_database_url.parse(env.required("DATABASE_URL"), conn_max_age=60)}
 
 AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["apps.accounts.backends.EmailOrPhoneBackend"]
+
+# Signed out after 60 minutes without activity.
+SESSION_COOKIE_AGE = 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+# The 60-minute limit is enforced on the server. The cookie ends with the browser, so
+# server-rendered page loads count as activity too.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
@@ -84,7 +95,7 @@ CSRF_TRUSTED_ORIGINS = env.csv("DJANGO_CSRF_TRUSTED_ORIGINS")
 # Closed by default: an endpoint must opt in to anonymous access.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_PERMISSION_CLASSES": ["apps.access.permissions.IsReadyOfficer"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -95,4 +106,5 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "NDC Tolon Digital Platform API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "SCHEMA_PATH_PREFIX": r"/api/v1",  # fixed, so every environment generates the same file
 }

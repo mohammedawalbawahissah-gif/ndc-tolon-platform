@@ -1,21 +1,38 @@
 import uuid
 
-from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
-User = get_user_model()
+from apps.accounts.identifiers import normalize_phone
+from apps.accounts.models import User
+
+
+class PhoneTests(SimpleTestCase):
+    def test_ghana_numbers_have_one_stored_form(self):
+        for value in ("0241234567", "024 123 4567", "+233241234567", "233241234567", "(024) 123-4567"):
+            self.assertEqual(normalize_phone(value), "+233241234567", value)
+
+    def test_bad_numbers_are_rejected(self):
+        for value in ("12345", "+23324123", "02412345678", "phone"):
+            with self.assertRaises(ValidationError, msg=value):
+                normalize_phone(value)
 
 
 class UserModelTests(TestCase):
-    def test_project_uses_custom_user_with_uuid_key(self):
-        user = User.objects.create_user(username="officer", password="a-long-test-password")
-        self.assertEqual(User._meta.label, "accounts.User")
+    def test_uuid_key_and_internal_username(self):
+        user = User.objects.create_user(email="Officer@Example.test")
         self.assertIsInstance(user.pk, uuid.UUID)
-        self.assertFalse(user.is_staff)
-        self.assertFalse(user.is_superuser)
+        self.assertEqual(len(user.username), 32)
+        self.assertEqual(user.email, "officer@example.test")
+        self.assertIsNone(user.phone)
 
-    def test_usernames_are_unique_regardless_of_case(self):
-        User.objects.create_user(username="officer")
+    def test_an_officer_needs_an_email_or_a_phone(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
-            User.objects.create_user(username="Officer")
+            User.objects.create_user()
+
+    def test_email_and_phone_are_unique(self):
+        User.objects.create_user(email="a@example.test", phone="0241234567")
+        for extra in ({"email": "A@example.test"}, {"phone": "+233241234567"}):
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                User.objects.create_user(**extra)

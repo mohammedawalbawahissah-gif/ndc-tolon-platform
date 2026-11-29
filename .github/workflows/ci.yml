@@ -33,7 +33,8 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: python manage.py makemigrations --check --dry-run --settings=config.settings.test
-      - run: python manage.py spectacular --validate --fail-on-warn --settings=config.settings.test > /dev/null
+      - run: python manage.py spectacular --validate --fail-on-warn --file ../docs/openapi.yaml --settings=config.settings.test
+      - run: git diff --exit-code ../docs/openapi.yaml
       - run: python manage.py test
 
   frontend:
@@ -49,6 +50,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm run api:types
+      - run: git diff --exit-code src/types/schema.d.ts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
