@@ -8,14 +8,14 @@ export default async function LeadershipPage({ params }: PageProps<"/[locale]/le
   const { locale, text } = await localeFrom(params);
   return (
     <PageBody title={text.leadership}>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-        {cadres.map((cadre) => (
+      <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+        {cadres.map((cadre, index) => (
           <li key={cadre.slug}>
             <Link
               href={`/${locale}/leadership/${cadre.slug}`}
-              className="border-border hover:border-brand block rounded-lg border p-5 font-semibold"
+              className={`${["bg-green", "bg-ink", "bg-brand"][index]} block h-full px-6 py-10 text-3xl font-black text-white [font-stretch:68%] hover:underline`}
             >
-              {text[cadre.label]} <span aria-hidden="true">→</span>
+              {text[cadre.label]}
             </Link>
           </li>
         ))}

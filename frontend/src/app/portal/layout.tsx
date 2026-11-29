@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/noto-sans/standard.css";
 import "../globals.css";
 
 import type { Metadata } from "next";

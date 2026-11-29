@@ -17,7 +17,7 @@ export default async function SecurityPage() {
   return (
     <PortalShell me={me} title="Password and security">
       <p className="mt-3 text-sm">
-        <Link href="/portal/change-password" className="text-info underline">
+        <Link href="/portal/change-password" className="text-brand-dark underline">
           Change your password
         </Link>
       </p>

@@ -50,7 +50,7 @@ export async function RecordExtras({ slug, id, me }: { slug: string; id: string;
           items={rows.map((v) => (
             <>
               <a href={`/api/v1/work/documents/${id}/versions/${v.number}/download/`}
-                className="text-info underline break-all">
+                className="text-brand-dark underline break-all">
                 Version {v.number}: {v.original_name}
               </a>
               <span className="text-secondary block">

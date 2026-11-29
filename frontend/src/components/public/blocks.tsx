@@ -8,10 +8,15 @@ import type { Card, EventCard, Leader } from "@/services/public";
 
 export function PageBody({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Container className="py-10">
-      <h1 className="text-3xl font-bold">{title}</h1>
-      {children}
-    </Container>
+    <>
+      <div className="bg-green text-white">
+        <Container className="py-10 md:py-14">
+          <h1 className="text-[clamp(2.5rem,6vw,4rem)]">{title}</h1>
+        </Container>
+        <div className="weave-band" aria-hidden="true" />
+      </div>
+      <Container className="pt-4 pb-14">{children}</Container>
+    </>
   );
 }
 
@@ -38,16 +43,17 @@ export function Picture({ src, alt, className = "" }: { src: string; alt: string
   return <img src={src} alt={alt} loading="lazy" className={`rounded-md object-cover ${className}`} />;
 }
 
-const grid = "mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+const grid = "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const card = "bg-surface border-t-4 p-5";
 
 export function NewsList({ items, locale, text }: { items: Card[]; locale: Locale; text: Dictionary }) {
   if (items.length === 0) return <Empty>{text.nothingYet}</Empty>;
   return (
     <ul className={grid}>
       {items.map((item) => (
-        <li key={item.slug} className="border-border rounded-lg border p-4" lang={item.language}>
+        <li key={item.slug} className={`${card} border-t-brand`} lang={item.language}>
           {item.cover_url && <Picture src={item.cover_url} alt="" className="mb-3 aspect-video w-full" />}
-          <h3 className="font-semibold">
+          <h3 className="text-xl font-bold">
             <Link href={`/${locale}/news/${item.slug}`} className="hover:text-brand">
               {item.title}
             </Link>
@@ -65,18 +71,34 @@ export function EventList({ items, locale, text }: { items: EventCard[]; locale:
   return (
     <ul className={grid}>
       {items.map((event) => (
-        <li key={event.slug} className="border-border rounded-lg border p-4" lang={event.language}>
-          <h3 className="font-semibold">
-            <Link href={`/${locale}/events/${event.slug}`} className="hover:text-brand">
-              {event.title}
-            </Link>
-          </h3>
-          <p className="text-secondary mt-1 text-sm">{when(event.starts_at)}</p>
-          <p className="text-secondary text-sm">{event.venue}</p>
-          <p className="mt-2 text-xs font-semibold">{text[event.state]}</p>
+        <li key={event.slug} className="bg-surface flex" lang={event.language}>
+          <DateBlock value={event.starts_at} />
+          <div className="min-w-0 p-4">
+            <h3 className="text-xl font-bold">
+              <Link href={`/${locale}/events/${event.slug}`} className="hover:text-brand">
+                {event.title}
+              </Link>
+            </h3>
+            <p className="text-secondary mt-1 text-sm">{when(event.starts_at)}</p>
+            <p className="text-secondary text-sm">{event.venue}</p>
+            <p className="text-green mt-2 text-sm font-bold">{text[event.state]}</p>
+          </div>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Day and month, large, for scanning. The full date is written beside it. */
+function DateBlock({ value }: { value: string }) {
+  const date = new Date(value);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Africa/Accra" }).format(date);
+  return (
+    <div aria-hidden="true" className="bg-green flex w-20 shrink-0 flex-col items-center pt-4 text-white">
+      <span className="text-4xl font-black [font-stretch:68%]">{part({ day: "numeric" })}</span>
+      <span className="text-sm font-semibold">{part({ month: "short" })}</span>
+    </div>
   );
 }
 
@@ -96,9 +118,9 @@ export function LeaderList({
         <li
           key={`${leader.id}-${leader.position}-${leader.unit_slug}`}
           // The whole card is clickable through the stretched link on the name.
-          className="border-border hover:border-brand relative rounded-lg border p-4"
+          className={`${card} border-t-green hover:border-t-brand relative`}
         >
-          {leader.photo_url && <Picture src={leader.photo_url} alt="" className="mb-3 aspect-square w-32" />}
+          {leader.photo_url && <Picture src={leader.photo_url} alt="" className="mb-4 aspect-square w-full" />}
           <h3 className="font-semibold">
             <Link
               href={`/${locale}/leadership/profile/${leader.id}`}
@@ -109,8 +131,8 @@ export function LeaderList({
           </h3>
           <p className="text-brand-dark text-sm font-medium">{leader.position}</p>
           {leader.unit && <p className="text-secondary text-sm">{leader.unit}</p>}
-          <p className="text-brand mt-2 text-sm" aria-hidden="true">
-            {text.viewProfile} →
+          <p className="text-brand-dark mt-3 text-sm font-bold underline underline-offset-4" aria-hidden="true">
+            {text.viewProfile}
           </p>
         </li>
       ))}

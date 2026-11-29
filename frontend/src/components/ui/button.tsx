@@ -5,7 +5,7 @@ export function Button({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" }) {
   const styles =
     variant === "primary"
-      ? "bg-brand text-white hover:bg-brand-dark"
+      ? "bg-brand font-bold text-white hover:bg-brand-dark"
       : "border border-border bg-background hover:bg-surface";
   return (
     <button

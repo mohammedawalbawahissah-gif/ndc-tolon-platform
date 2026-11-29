@@ -14,19 +14,23 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
 
   return (
     <PageBody title={text.contact}>
-      <dl className="mt-4 space-y-1 text-sm">
-        {details.map(([label, value]) => (
-          <div key={label} className="flex flex-wrap gap-2">
-            <dt className="font-semibold">{label}:</dt>
-            <dd>{value || text.notYetSupplied}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="text-secondary mt-3 text-sm">{text.mapPending}</p>
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold">{text.send}</h2>
-        <EnquiryForm locale={locale} text={text} />
-      </section>
+      <div className="mt-6 grid items-start gap-10 md:grid-cols-[2fr_3fr]">
+        <section className="bg-surface border-t-green border-t-4 p-6">
+          <dl className="space-y-4">
+            {details.map(([label, value]) => (
+              <div key={label}>
+                <dt className="font-bold">{label}</dt>
+                <dd className={value ? "" : "text-secondary text-sm"}>{value || text.notYetSupplied}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-secondary mt-6 text-sm">{text.mapPending}</p>
+        </section>
+        <section>
+          <h2 className="section-title text-3xl">{text.sendMessage}</h2>
+          <EnquiryForm locale={locale} text={text} />
+        </section>
+      </div>
     </PageBody>
   );
 }

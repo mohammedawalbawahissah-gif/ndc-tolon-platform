@@ -11,10 +11,11 @@
     "start": "next start",
     "lint": "eslint --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
+    "i18n:dag": "node scripts/dagbani.mjs",
     "api:types": "openapi-typescript ../docs/openapi.yaml -o src/types/schema.d.ts"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/noto-sans": "^5.3.0",
     "next": "16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

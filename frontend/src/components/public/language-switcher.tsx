@@ -19,7 +19,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
               href={rest ? `/${locale}/${rest}` : `/${locale}`}
               hrefLang={locale}
               aria-current={locale === current ? "true" : undefined}
-              className="text-secondary aria-[current]:bg-brand-light aria-[current]:text-brand-dark rounded-sm px-3 py-2 text-sm font-medium"
+              className="text-secondary border-border aria-[current]:border-ink aria-[current]:bg-ink block rounded-sm border px-3 py-1.5 text-sm font-semibold aria-[current]:text-white"
             >
               {localeNames[locale]}
             </Link>

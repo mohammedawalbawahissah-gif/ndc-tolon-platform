@@ -30,20 +30,20 @@ export function MenuDropdown({ label, items }: { label: string; items: { href: s
 
   return (
     <details ref={menu} className="group">
-      <summary className="hover:text-brand flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1 border-b-4 border-transparent py-2 md:py-3 hover:border-white group-open:border-white [&::-webkit-details-marker]:hidden">
         {label}
         <span aria-hidden="true" className="text-xs group-open:rotate-180">
           ▾
         </span>
       </summary>
-      <ul className="border-border bg-background absolute top-full left-0 z-20 mt-1 w-64 rounded-md border py-1 shadow-lg">
+      <ul className="bg-background text-foreground border-brand absolute top-full left-0 z-20 w-64 border-t-4 py-1 shadow-xl">
         {items.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
               onClick={close}
               aria-current={path === item.href ? "page" : undefined}
-              className="hover:bg-brand/10 aria-[current=page]:text-brand block px-4 py-2"
+              className="hover:bg-surface aria-[current=page]:text-brand block px-4 py-3"
             >
               {item.label}
             </Link>

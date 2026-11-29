@@ -17,10 +17,10 @@ export default async function DashboardPage() {
       ) : (
         <>
           <p className="mt-3 flex gap-4 text-sm print:hidden">
-            <a href="/api/v1/analytics/export/excel/" download className="text-info underline">
+            <a href="/api/v1/analytics/export/excel/" download className="text-brand-dark underline">
               Download Excel
             </a>
-            <a href="/api/v1/analytics/export/pdf/" download className="text-info underline">
+            <a href="/api/v1/analytics/export/pdf/" download className="text-brand-dark underline">
               Download PDF
             </a>
           </p>

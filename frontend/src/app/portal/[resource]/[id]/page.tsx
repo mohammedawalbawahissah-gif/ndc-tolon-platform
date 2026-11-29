@@ -49,7 +49,7 @@ export default async function RecordPage({ params }: PageProps<"/portal/[resourc
     <PortalShell me={me} title={String(record[resource.titleKey] ?? resource.singular)}>
       {!resource.hidden && (
         <p className="mt-1 text-sm print:hidden">
-          <Link href={back} className="text-info underline">
+          <Link href={back} className="text-brand-dark underline">
             Back to {resource.title.toLowerCase()}
           </Link>
         </p>
@@ -58,7 +58,7 @@ export default async function RecordPage({ params }: PageProps<"/portal/[resourc
       <ActionBar path={path} actions={record.actions ?? []} />
       {download && (
         <p className="mt-3 text-sm">
-          <a href={download} className="text-info underline">
+          <a href={download} className="text-brand-dark underline">
             {resource.download?.label}
           </a>
         </p>
@@ -159,7 +159,7 @@ async function Children({
       </ul>
       {!resource.noCreate && holds(me, modelPerm(resource.model, "add")) && (
         <p className="mt-3 text-sm">
-          <Link href={`/portal/${child.resource}/new?${child.by}=${parent}`} className="text-info underline">
+          <Link href={`/portal/${child.resource}/new?${child.by}=${parent}`} className="text-brand-dark underline">
             Add {resource.singular}
           </Link>
         </p>

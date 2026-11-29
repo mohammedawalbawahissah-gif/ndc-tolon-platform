@@ -10,7 +10,7 @@ notices, membership register (switched off in production), summary figures and e
 - `backend/` Django 5.2 + Django REST Framework + PostgreSQL
 - `frontend/` Next.js + TypeScript + Tailwind CSS
 - `docs/` [deployment](docs/deployment.md), [backups](docs/backups.md),
-  [officer guide](docs/officer-guide.md), [security](docs/security.md),
+  [officer guide](docs/officer-guide.md), [brand](docs/brand.md), [Dagbani wording](docs/dagbani.md), [security](docs/security.md),
   [decisions](docs/decisions.md) and the API schema (`openapi.yaml`)
 
 After changing the API: `python manage.py spectacular --validate --fail-on-warn --file ..\docs\openapi.yaml

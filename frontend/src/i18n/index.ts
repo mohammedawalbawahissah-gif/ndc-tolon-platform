@@ -7,3 +7,8 @@ export function getDictionary(locale: Locale): { text: Dictionary; isFallback: b
   const isFallback = Object.keys(en).some((key) => !(key in dag));
   return { text: { ...en, ...dag }, isFallback };
 }
+
+/** For lang="en" on a label that has no Dagbani wording yet, so screen readers pronounce it right. */
+export function englishOnly(locale: Locale, key: keyof Dictionary): "en" | undefined {
+  return locale === "dag" && !(key in dag) ? "en" : undefined;
+}

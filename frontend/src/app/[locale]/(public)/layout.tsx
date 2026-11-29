@@ -28,7 +28,7 @@ export default async function PublicLayout({ children, params }: LayoutProps<"/[
       <Header locale={locale} text={text} />
       {isFallback && (
         <p lang="en" role="status" className="bg-surface px-4 py-2 text-center text-sm">
-          Some content is not yet available in Dagbani, so it is shown in English.
+          Dagbani wording is still being added and reviewed. Anything not yet translated is shown in English.
         </p>
       )}
       {info && info.announcements.length > 0 && (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { SignOutButton } from "@/components/portal/sign-out-button";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Container } from "@/components/ui/container";
 import { menuFor } from "@/config/menu";
 import type { Me } from "@/types/api";
@@ -45,9 +46,10 @@ export function PortalShell({ me, title, children }: { me: Me; title: string; ch
   return (
     <>
       <header className="border-border bg-background border-b print:hidden">
+        <div className="weave-band" aria-hidden="true" />
         <Container className="flex items-center justify-between gap-3 py-3">
-          <Link href="/portal" className="border-brand border-l-4 pl-3 font-semibold">
-            Tolon portal
+          <Link href="/portal" aria-label="Tolon portal home">
+            <BrandMark sub="Officer portal" />
           </Link>
           <SignOutButton />
         </Container>

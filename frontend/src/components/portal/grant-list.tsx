@@ -33,7 +33,7 @@ export function GrantList({ grants, showOfficer = false }: { grants: RoleGrant[]
           <li key={grant.id} className="py-3 first:pt-0 last:pb-0">
             {showOfficer && (
               <p className="text-sm">
-                <Link href={`/portal/officers/${grant.user}`} className="text-info font-semibold underline">
+                <Link href={`/portal/officers/${grant.user}`} className="text-brand-dark font-semibold underline">
                   {grant.user_name}
                 </Link>{" "}
                 <span className="text-secondary break-all">{grant.user_identifier}</span>

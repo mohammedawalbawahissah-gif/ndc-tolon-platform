@@ -42,7 +42,7 @@ export function NewOfficerForm() {
       <Card title={`Account created for ${officerName(created.user)}`}>
         <TemporaryPassword value={created.temporary_password} />
         <p className="mt-4">
-          <Link href={`/portal/officers/${created.user.id}`} className="text-info underline">
+          <Link href={`/portal/officers/${created.user.id}`} className="text-brand-dark underline">
             Continue to give this officer a role
           </Link>
         </p>

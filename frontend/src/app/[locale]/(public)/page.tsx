@@ -2,7 +2,11 @@ import Link from "next/link";
 
 import { EventList, NewsList } from "@/components/public/blocks";
 import { Container } from "@/components/ui/container";
+import { cadres } from "@/config/cadres";
 import { localeFrom, publicGet, type Card, type EventCard, type Paged } from "@/services/public";
+
+const cadreColours = ["bg-green", "bg-ink", "bg-brand"];
+const button = "inline-block rounded-sm px-5 py-3 font-bold";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale, text } = await localeFrom(params);
@@ -13,36 +17,65 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      <Container className="grid items-center gap-8 py-12 md:grid-cols-2 md:py-20">
-        <div>
-          <h1 className="text-[clamp(2rem,5vw,3.5rem)] leading-tight font-bold">{text.heroTitle}</h1>
-          <p className="text-secondary mt-2 text-sm">{text.heroPlaceholderNote}</p>
-          <p className="mt-6 text-base">{text.heroIntro}</p>
-        </div>
-        <div className="border-border bg-surface text-secondary flex aspect-[4/3] items-center justify-center rounded-lg border border-dashed p-6 text-center text-sm">
-          {text.heroImage}
-        </div>
-      </Container>
-      <Container className="pb-12">
+      <div className="bg-brand text-white">
+        <Container className="grid md:grid-cols-[3fr_2fr] md:gap-10">
+          <div className="py-12 md:py-20">
+            {/* The party motto, from its constitution. */}
+            <h1 className="text-[clamp(3rem,9vw,6.5rem)] leading-[0.95]">{text.heroTitle}</h1>
+            <p className="mt-6 max-w-lg text-lg">{text.heroIntro}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={`/${locale}/leadership`} className={`${button} text-brand-dark bg-white hover:bg-surface`}>
+                {text.meetLeaders}
+              </Link>
+              <Link href={`/${locale}/news`} className={`${button} border-2 border-white hover:bg-brand-dark`}>
+                {text.latestNews}
+              </Link>
+            </div>
+          </div>
+          {/* Replaced by an approved local photograph when one is supplied. */}
+          <div aria-hidden="true" className="weave -mx-4 h-24 md:mx-0 md:h-auto" />
+        </Container>
+      </div>
+
+      <section aria-labelledby="executives">
+        <h2 id="executives" className="sr-only">
+          {text.leadership}
+        </h2>
+        <ul className="grid sm:grid-cols-3">
+          {cadres.map((cadre, index) => (
+            <li key={cadre.slug}>
+              <Link
+                href={`/${locale}/leadership/${cadre.slug}`}
+                className={`${cadreColours[index]} block h-full px-6 py-8 text-center text-3xl font-black text-white [font-stretch:68%] hover:underline`}
+              >
+                {text[cadre.label]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Container className="py-14">
         <section>
-          <h2 className="text-2xl font-bold">{text.latestNews}</h2>
+          <SectionHead title={text.latestNews} href={`/${locale}/news`} all={text.seeAll} />
           <NewsList items={news.results.slice(0, 3)} locale={locale} text={text} />
-          <p className="mt-3 text-sm">
-            <Link href={`/${locale}/news`} className="text-info underline">
-              {text.seeAll}
-            </Link>
-          </p>
         </section>
-        <section className="mt-10">
-          <h2 className="text-2xl font-bold">{text.upcomingEvents}</h2>
+        <section className="mt-14">
+          <SectionHead title={text.upcomingEvents} href={`/${locale}/events`} all={text.seeAll} />
           <EventList items={events.results.slice(0, 3)} locale={locale} text={text} />
-          <p className="mt-3 text-sm">
-            <Link href={`/${locale}/events`} className="text-info underline">
-              {text.seeAll}
-            </Link>
-          </p>
         </section>
       </Container>
     </>
+  );
+}
+
+function SectionHead({ title, href, all }: { title: string; href: string; all: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <h2 className="section-title text-4xl">{title}</h2>
+      <Link href={href} className="text-brand-dark text-sm font-bold underline underline-offset-4">
+        {all}
+      </Link>
+    </div>
   );
 }

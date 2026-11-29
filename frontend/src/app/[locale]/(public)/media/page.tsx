@@ -38,7 +38,7 @@ export default async function MediaPage({ params, searchParams }: PageProps<"/[l
             {item.kind === "image" ? (
               <Picture src={item.url} alt={item.caption || item.title} className="aspect-video w-full" />
             ) : (
-              <a href={item.url} rel="noopener noreferrer" target="_blank" className="text-info underline">
+              <a href={item.url} rel="noopener noreferrer" target="_blank" className="text-brand-dark underline">
                 {text.watchVideo}
               </a>
             )}

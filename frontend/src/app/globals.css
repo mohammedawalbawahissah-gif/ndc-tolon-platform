@@ -1,43 +1,46 @@
 @import "tailwindcss";
 
-/* Provisional design values from the handover. Replace when official NDC
-   brand guidelines are supplied. */
+/* Brand identity. See docs/brand.md before changing these values. */
 :root {
-  --brand-primary: #ce2027;
-  --brand-primary-dark: #a71920;
-  --brand-primary-light: #fcebec;
+  --brand-primary: #ce1126; /* red */
+  --brand-primary-dark: #9e0c1d;
+  --brand-primary-light: #fdecee;
+  --brand-green: #006b3f;
+  --brand-green-light: #e7f2ec;
+  --brand-black: #000000;
   --background: #ffffff;
-  --surface: #f5f5f5;
-  --foreground: #191919;
-  --text-secondary: #5f6673; /* darker than #6B7280 so it stays readable on --surface */
-  --border: #e5e7eb;
-  --accent-gold: #c69a45; /* decoration only: too light for text on white */
-  --success: #15803d;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --info: #2563eb;
-  --header-height: 76px;
+  --surface: #f2f4f1;
+  --foreground: #161616;
+  --text-secondary: #50575c;
+  --border: #d9ded9;
+  --success: #006b3f;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --info: #1d4ed8;
 }
 
 @theme inline {
   --color-brand: var(--brand-primary);
   --color-brand-dark: var(--brand-primary-dark);
   --color-brand-light: var(--brand-primary-light);
+  --color-green: var(--brand-green);
+  --color-green-light: var(--brand-green-light);
+  --color-ink: var(--brand-black);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-secondary: var(--text-secondary);
   --color-border: var(--border);
-  --color-gold: var(--accent-gold);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
-  --container-page: 1280px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --container-page: 1200px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  /* Noto Sans has the Dagbani letters: ɛ ɔ ŋ ɣ ʒ */
+  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
 }
 
 body {
@@ -46,7 +49,60 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Headings: the same family, narrow and heavy, like campaign lettering. */
+h1,
+h2 {
+  font-stretch: 68%;
+  font-weight: 850;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+h3 {
+  font-stretch: 85%;
+  line-height: 1.25;
+}
+
 :focus-visible {
-  outline: 2px solid var(--info);
+  outline: 3px solid var(--info);
   outline-offset: 2px;
+}
+
+/*
+ * The signature: narrow woven strips sewn side by side, after the northern smock,
+ * in the party colours. Used as a band, and large in the home page panel.
+ */
+@utility weave {
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgb(0 0 0 / 0.16) 5px 6px),
+    repeating-linear-gradient(
+      90deg,
+      var(--brand-black) 0 22px,
+      #fff 22px 26px,
+      var(--brand-black) 26px 32px,
+      var(--brand-primary) 32px 54px,
+      #fff 54px 58px,
+      var(--brand-green) 58px 80px,
+      #fff 80px 84px,
+      var(--brand-green) 84px 90px,
+      var(--brand-black) 90px 96px
+    );
+}
+@utility weave-band {
+  height: 8px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--brand-black) 0 24px,
+    var(--brand-primary) 24px 48px,
+    #fff 48px 54px,
+    var(--brand-green) 54px 78px,
+    #fff 78px 80px
+  );
+}
+
+/* The strip beside a section heading. */
+@utility section-title {
+  border-left: 10px solid var(--brand-primary);
+  box-shadow: inset 4px 0 0 var(--brand-green);
+  padding-left: 1rem;
 }

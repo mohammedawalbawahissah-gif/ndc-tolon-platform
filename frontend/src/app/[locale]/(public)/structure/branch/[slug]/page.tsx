@@ -12,7 +12,7 @@ export default async function BranchPage({ params }: PageProps<"/[locale]/struct
     <PageBody title={branch.name}>
       <p className="mt-1 text-sm">
         {text.branch} ·{" "}
-        <Link href={`/${locale}/structure/${branch.area_slug}`} className="text-info underline">
+        <Link href={`/${locale}/structure/${branch.area_slug}`} className="text-brand-dark underline">
           {branch.area_name}
         </Link>
       </p>

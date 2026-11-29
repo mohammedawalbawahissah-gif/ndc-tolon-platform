@@ -16,7 +16,7 @@ export default async function AreaPage({ params }: PageProps<"/[locale]/structur
       <ul className="mt-3 space-y-1">
         {area.branches.map((branch) => (
           <li key={branch.slug}>
-            <Link href={`/${locale}/structure/branch/${branch.slug}`} className="text-info underline">
+            <Link href={`/${locale}/structure/branch/${branch.slug}`} className="text-brand-dark underline">
               {branch.name}
             </Link>
           </li>

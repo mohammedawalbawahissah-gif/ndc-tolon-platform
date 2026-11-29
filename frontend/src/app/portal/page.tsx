@@ -16,7 +16,7 @@ export default async function PortalPage() {
     <PortalShell me={me} title="Administrative portal">
       <p className="mt-2">Signed in as {name}</p>
       <p className="mt-2 text-sm">
-        <Link href="/portal/notifications" className="text-info underline">
+        <Link href="/portal/notifications" className="text-brand-dark underline">
           {unread === 0 ? "No new notifications" : `${unread} new notification${unread === 1 ? "" : "s"}`}
         </Link>
       </p>
