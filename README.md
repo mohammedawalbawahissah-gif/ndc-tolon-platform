@@ -1,6 +1,6 @@
 # NDC Tolon Digital Platform
 
-Developed by Wolbi Royal. Status: Milestone 1 (sign-in, roles, organization, audit).
+Developed by Wolbi Royal. Status: Milestone 1 (sign-in, roles, organization, audit) with officer and role screens.
 
 - `backend/` Django 5.2 + Django REST Framework + PostgreSQL
 - `frontend/` Next.js + TypeScript + Tailwind CSS

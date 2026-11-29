@@ -536,6 +536,7 @@ export interface components {
             is_superuser?: boolean;
             must_change_password?: boolean;
             readonly roles: components["schemas"]["MyRole"][];
+            readonly permissions: string[];
         };
         MyRole: {
             code: string;
@@ -558,6 +559,7 @@ export interface components {
             readonly must_change_password: boolean;
             /** Format: date-time */
             readonly last_login: string | null;
+            readonly can_manage: boolean;
         };
         PaginatedAuditEventList: {
             /** @example 123 */
@@ -735,6 +737,7 @@ export interface components {
             readonly must_change_password?: boolean;
             /** Format: date-time */
             readonly last_login?: string | null;
+            readonly can_manage?: boolean;
         };
         PatchedPosition: {
             /** Format: uuid */
@@ -784,6 +787,14 @@ export interface components {
             readonly decided_by: string | null;
             /** Format: date-time */
             readonly decided_at: string | null;
+            readonly role_name: string;
+            readonly is_sensitive: boolean;
+            readonly unit_name: string;
+            readonly user_name: string;
+            readonly user_identifier: string;
+            readonly requested_by_name: string;
+            readonly can_decide: boolean;
+            readonly can_revoke: boolean;
         };
         /**
          * @description * `pending` - Waiting for approval
@@ -814,6 +825,14 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /**
+                 * @description * `pending` - Waiting for approval
+                 *     * `active` - Active
+                 *     * `rejected` - Rejected
+                 *     * `revoked` - Revoked
+                 */
+                status?: "pending" | "active" | "rejected" | "revoked";
+                user?: string;
             };
             header?: never;
             path?: never;
@@ -975,6 +994,7 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                search?: string;
             };
             header?: never;
             path?: never;

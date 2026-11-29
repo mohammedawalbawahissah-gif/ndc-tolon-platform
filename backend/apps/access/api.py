@@ -17,7 +17,26 @@ class RoleSerializer(serializers.ModelSerializer):
         fields = ["id", "code", "name", "level", "is_sensitive"]
 
 
+def display_name(user) -> str:
+    if user is None:
+        return ""
+    return user.get_full_name() or user.email or user.phone or ""
+
+
+class GrantFilterSerializer(serializers.Serializer):
+    user = serializers.UUIDField(required=False)
+    status = serializers.ChoiceField(choices=RoleGrant.Status.choices, required=False)
+
+
 class RoleGrantSerializer(serializers.ModelSerializer):
+    role_name = serializers.CharField(source="role.name", read_only=True)
+    is_sensitive = serializers.BooleanField(source="role.is_sensitive", read_only=True)
+    unit_name = serializers.SerializerMethodField()
+    user_name = serializers.SerializerMethodField()
+    user_identifier = serializers.SerializerMethodField()
+    requested_by_name = serializers.SerializerMethodField()
+    can_decide = serializers.SerializerMethodField()
+    can_revoke = serializers.SerializerMethodField()
     role = serializers.SlugRelatedField(slug_field="code", queryset=Role.objects.all())
     user = serializers.PrimaryKeyRelatedField(queryset=get_user_model().objects.all())
     electoral_area = serializers.PrimaryKeyRelatedField(
@@ -32,8 +51,29 @@ class RoleGrantSerializer(serializers.ModelSerializer):
         fields = [
             "id", "user", "role", "level", "electoral_area", "branch", "status",
             "starts_at", "ends_at", "created_by", "decided_by", "decided_at",
+            "role_name", "is_sensitive", "unit_name", "user_name", "user_identifier",
+            "requested_by_name", "can_decide", "can_revoke",
         ]  # fmt: skip
         read_only_fields = ["level", "status", "starts_at", "created_by", "decided_by", "decided_at"]
+
+    def get_unit_name(self, grant) -> str:
+        unit = grant.branch or grant.electoral_area
+        return unit.name if unit else ""
+
+    def get_user_name(self, grant) -> str:
+        return display_name(grant.user)
+
+    def get_user_identifier(self, grant) -> str:
+        return grant.user.email or grant.user.phone or ""
+
+    def get_requested_by_name(self, grant) -> str:
+        return display_name(grant.created_by)
+
+    def get_can_decide(self, grant) -> bool:
+        return services.may_decide(self.context["request"].user, grant)
+
+    def get_can_revoke(self, grant) -> bool:
+        return services.may_revoke(self.context["request"].user, grant)
 
 
 class RoleViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -45,7 +85,7 @@ class RoleViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
 
 class RoleGrantViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
-    queryset = RoleGrant.objects.select_related("role")
+    queryset = RoleGrant.objects.select_related("role", "user", "created_by", "electoral_area", "branch")
     serializer_class = RoleGrantSerializer
     permission_classes = [ScopedPermissions]
     constituency_only = True
@@ -57,6 +97,17 @@ class RoleGrantViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewset
         "reject": "access.approve_sensitive_grant",
         "revoke": "access.revoke_rolegrant",
     }
+
+    def filter_queryset(self, queryset):
+        if self.action != "list":
+            return queryset
+        filters = GrantFilterSerializer(data=self.request.query_params)
+        filters.is_valid(raise_exception=True)
+        return queryset.filter(**filters.validated_data)
+
+    @extend_schema(parameters=[GrantFilterSerializer])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
 
     def create(self, request):
         serializer = self.get_serializer(data=request.data)

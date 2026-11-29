@@ -2,11 +2,12 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.debug import sensitive_post_parameters
-from drf_spectacular.utils import extend_schema, extend_schema_field
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -14,7 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.access.permissions import ScopedPermissions
-from apps.access.services import _in_force
+from apps.access.services import _in_force, constituency_permissions
 from apps.audit.services import record
 
 from . import services, throttle
@@ -41,11 +42,15 @@ class MyRoleSerializer(serializers.Serializer):
 
 class MeSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
+    permissions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ["id", "first_name", "last_name", "email", "phone", "is_superuser",
-                  "must_change_password", "roles"]  # fmt: skip
+                  "must_change_password", "roles", "permissions"]  # fmt: skip
+
+    def get_permissions(self, user) -> list[str]:
+        return constituency_permissions(user)
 
     @extend_schema_field(MyRoleSerializer(many=True))
     def get_roles(self, user):
@@ -169,13 +174,18 @@ class PasswordChangeView(APIView):
 class OfficerSerializer(serializers.ModelSerializer):
     email = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     phone = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    can_manage = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ["id", "first_name", "last_name", "email", "phone", "is_active",
-                  "must_change_password", "last_login"]  # fmt: skip
+                  "must_change_password", "last_login", "can_manage"]  # fmt: skip
         read_only_fields = ["is_active", "must_change_password", "last_login"]
         extra_kwargs = {"first_name": {"required": True}, "last_name": {"required": True}}
+
+    def get_can_manage(self, user) -> bool:
+        request = self.context.get("request")
+        return bool(request) and services.may_manage(request.user, user)
 
     def _clean(self, field, normalize, value):
         try:
@@ -219,8 +229,24 @@ class OfficerViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         "deactivate": "accounts.change_user",
     }
 
+    def filter_queryset(self, queryset):
+        term = self.request.query_params.get("search", "").strip()[:100]
+        if self.action != "list" or not term:
+            return queryset
+        match = Q(first_name__icontains=term) | Q(last_name__icontains=term) | Q(email__icontains=term)
+        try:
+            phone = normalize_phone(term)
+        except DjangoValidationError:
+            phone = None
+        match |= Q(phone=phone) if phone else Q(phone__icontains=term)
+        return queryset.filter(match)
+
+    @extend_schema(parameters=[OpenApiParameter("search", str)])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
     def _with_password(self, user, password, status_code=200):
-        body = {"user": OfficerSerializer(user).data, "temporary_password": password}
+        body = {"user": self.get_serializer(user).data, "temporary_password": password}
         response = Response(body, status=status_code)
         response["Cache-Control"] = "no-store"
         return response

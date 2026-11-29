@@ -19,6 +19,26 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: status
+        schema:
+          enum:
+          - pending
+          - active
+          - rejected
+          - revoked
+          type: string
+          minLength: 1
+        description: |-
+          * `pending` - Waiting for approval
+          * `active` - Active
+          * `rejected` - Rejected
+          * `revoked` - Revoked
+      - in: query
+        name: user
+        schema:
+          type: string
+          format: uuid
       tags:
       - access
       security:
@@ -186,6 +206,10 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
       tags:
       - accounts
       security:
@@ -1136,8 +1160,14 @@ components:
           items:
             $ref: '#/components/schemas/MyRole'
           readOnly: true
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
       required:
       - id
+      - permissions
       - roles
     MyRole:
       type: object
@@ -1189,7 +1219,11 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        can_manage:
+          type: boolean
+          readOnly: true
       required:
+      - can_manage
       - first_name
       - id
       - is_active
@@ -1508,6 +1542,9 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        can_manage:
+          type: boolean
+          readOnly: true
     PatchedPosition:
       type: object
       properties:
@@ -1628,16 +1665,48 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        role_name:
+          type: string
+          readOnly: true
+        is_sensitive:
+          type: boolean
+          readOnly: true
+        unit_name:
+          type: string
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        user_identifier:
+          type: string
+          readOnly: true
+        requested_by_name:
+          type: string
+          readOnly: true
+        can_decide:
+          type: boolean
+          readOnly: true
+        can_revoke:
+          type: boolean
+          readOnly: true
       required:
+      - can_decide
+      - can_revoke
       - created_by
       - decided_at
       - decided_by
       - id
+      - is_sensitive
       - level
+      - requested_by_name
       - role
+      - role_name
       - starts_at
       - status
+      - unit_name
       - user
+      - user_identifier
+      - user_name
     StatusEnum:
       enum:
       - pending

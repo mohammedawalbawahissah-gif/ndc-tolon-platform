@@ -1,5 +1,6 @@
 """Authorization. One grant must supply BOTH the permission and the scope."""
 
+from django.contrib.auth.models import Permission
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -41,6 +42,39 @@ def has_constituency_permission(user, perm: str) -> bool:
     if user.is_active and user.is_superuser:
         return True
     return grants_with(user, perm).filter(level=Level.CONSTITUENCY).exists()
+
+
+def constituency_permissions(user) -> list[str]:
+    """What the officer may do constituency-wide. For showing menus only: every
+    endpoint still checks for itself."""
+    if not (user.is_active and not user.must_change_password):
+        return []
+    if user.is_superuser:
+        perms = Permission.objects.filter(
+            content_type__app_label__in=["accounts", "access", "organization", "audit"]
+        )
+    else:
+        perms = Permission.objects.filter(
+            pk__in=RoleGrant.objects.filter(_in_force(), user=user, level=Level.CONSTITUENCY).values(
+                "role__permissions"
+            )
+        )
+    return sorted(f"{app}.{code}" for app, code in perms.values_list("content_type__app_label", "codename"))
+
+
+def may_decide(actor, grant: RoleGrant) -> bool:
+    if grant.status != RoleGrant.Status.PENDING or not has_constituency_permission(actor, APPROVE):
+        return False
+    return actor.is_superuser or actor.pk not in (grant.user_id, grant.created_by_id)
+
+
+def may_revoke(actor, grant: RoleGrant) -> bool:
+    if grant.status not in (RoleGrant.Status.ACTIVE, RoleGrant.Status.PENDING):
+        return False
+    if not has_constituency_permission(actor, "access.revoke_rolegrant"):
+        return False
+    # Removing sensitive access is as consequential as giving it.
+    return not grant.role.is_sensitive or has_constituency_permission(actor, APPROVE)
 
 
 def scope_q(user, perm: str, *, area: str | None = None, branch: str | None = None) -> Q:

@@ -41,6 +41,14 @@ def ensure_may_manage(actor: User, target: User, perm: str = "accounts.change_us
         )
 
 
+def may_manage(actor: User, target: User) -> bool:
+    try:
+        ensure_may_manage(actor, target)
+    except PermissionDenied:
+        return False
+    return True
+
+
 def _clear_lockout(user: User) -> None:
     for identifier in (user.email, user.phone):
         if identifier:

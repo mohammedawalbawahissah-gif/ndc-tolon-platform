@@ -11,10 +11,13 @@ function csrfToken(): string {
   return document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1] ?? "";
 }
 
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+export const apiPost = <T>(path: string, body?: unknown) => send<T>("POST", path, body);
+export const apiPatch = <T>(path: string, body: unknown) => send<T>("PATCH", path, body);
+
+async function send<T>(method: "POST" | "PATCH", path: string, body?: unknown): Promise<T> {
   if (!csrfToken()) await fetch("/api/v1/auth/csrf/", { credentials: "same-origin" });
   const response = await fetch(`/api/v1/${path}`, {
-    method: "POST",
+    method,
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
     body: JSON.stringify(body ?? {}),
