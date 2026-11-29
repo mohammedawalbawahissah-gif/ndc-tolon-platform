@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import type { NextConfig } from "next";
@@ -10,8 +10,17 @@ const logo = ["svg", "png", "webp", "jpg"]
   .map((type) => `/brand/logo.${type}`)
   .find((path) => existsSync(join(__dirname, "public", path)));
 
+// Home page slideshow pictures: whatever is in public/images/hero/.
+const heroFolder = join(__dirname, "public", "images", "hero");
+const heroPhotos = existsSync(heroFolder)
+  ? readdirSync(heroFolder)
+      .filter((name) => /\.(jpe?g|png|webp)$/i.test(name))
+      .sort()
+      .map((name) => `/images/hero/${encodeURIComponent(name)}`)
+  : [];
+
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_PARTY_LOGO: logo ?? "" },
+  env: { NEXT_PUBLIC_PARTY_LOGO: logo ?? "", NEXT_PUBLIC_HERO_PHOTOS: heroPhotos.join("|") },
   // Django URLs end in a slash; stop Next.js from stripping it.
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,

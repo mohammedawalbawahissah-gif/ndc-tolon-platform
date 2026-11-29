@@ -9,11 +9,11 @@ import type { Card, EventCard, Leader } from "@/services/public";
 export function PageBody({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <>
-      <div className="bg-green text-white">
+      <div className="grad-red text-white">
         <Container className="py-10 md:py-14">
           <h1 className="text-[clamp(2.5rem,6vw,4rem)]">{title}</h1>
         </Container>
-        <div className="weave-band" aria-hidden="true" />
+        <div className="accent-band" aria-hidden="true" />
       </div>
       <Container className="pt-4 pb-14">{children}</Container>
     </>
@@ -44,7 +44,7 @@ export function Picture({ src, alt, className = "" }: { src: string; alt: string
 }
 
 const grid = "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
-const card = "bg-surface border-t-4 p-5";
+const card = "rounded-lg border-t-4 bg-white p-5 shadow-md shadow-black/10";
 
 export function NewsList({ items, locale, text }: { items: Card[]; locale: Locale; text: Dictionary }) {
   if (items.length === 0) return <Empty>{text.nothingYet}</Empty>;
@@ -71,7 +71,11 @@ export function EventList({ items, locale, text }: { items: EventCard[]; locale:
   return (
     <ul className={grid}>
       {items.map((event) => (
-        <li key={event.slug} className="bg-surface flex" lang={event.language}>
+        <li
+          key={event.slug}
+          className="flex overflow-hidden rounded-lg bg-white shadow-md shadow-black/10"
+          lang={event.language}
+        >
           <DateBlock value={event.starts_at} />
           <div className="min-w-0 p-4">
             <h3 className="text-xl font-bold">
@@ -95,7 +99,7 @@ function DateBlock({ value }: { value: string }) {
   const part = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "Africa/Accra" }).format(date);
   return (
-    <div aria-hidden="true" className="bg-green flex w-20 shrink-0 flex-col items-center pt-4 text-white">
+    <div aria-hidden="true" className="grad-green flex w-20 shrink-0 flex-col items-center pt-4 text-white">
       <span className="text-4xl font-black [font-stretch:68%]">{part({ day: "numeric" })}</span>
       <span className="text-sm font-semibold">{part({ month: "short" })}</span>
     </div>

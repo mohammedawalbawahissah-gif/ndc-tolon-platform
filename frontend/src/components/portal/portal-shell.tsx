@@ -46,7 +46,7 @@ export function PortalShell({ me, title, children }: { me: Me; title: string; ch
   return (
     <>
       <header className="border-border bg-background border-b print:hidden">
-        <div className="weave-band" aria-hidden="true" />
+        <div className="accent-band" aria-hidden="true" />
         <Container className="flex items-center justify-between gap-3 py-3">
           <Link href="/portal" aria-label="Tolon portal home">
             <BrandMark sub="Officer portal" />

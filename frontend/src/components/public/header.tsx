@@ -24,14 +24,14 @@ export function Header({ locale, text }: { locale: Locale; text: Dictionary }) {
   ] as const;
   return (
     <header>
-      <div className="weave-band" aria-hidden="true" />
+      <div className="accent-band" aria-hidden="true" />
       <Container className="flex flex-wrap items-center justify-between gap-3 py-3 md:py-4">
         <Link href={`/${locale}`} aria-label={site.shortName}>
           <BrandMark sub={text.brandLine} />
         </Link>
         <LanguageSwitcher current={locale} label={text.languageLabel} />
       </Container>
-      <nav aria-label={text.menuLabel} className="bg-ink text-white">
+      <nav aria-label={text.menuLabel} className="grad-dark text-white">
         <Container>
           {/* Wraps instead of scrolling, so the dropdown is never clipped. */}
           <ul className="relative flex flex-wrap gap-x-4 text-sm md:gap-x-6 font-semibold whitespace-nowrap">

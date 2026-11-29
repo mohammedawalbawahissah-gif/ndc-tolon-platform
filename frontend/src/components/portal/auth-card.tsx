@@ -7,7 +7,7 @@ export function AuthCard({ title, children }: { title: string; children: React.R
         <BrandMark sub="Officer portal" />
       </div>
       <div className="border-border bg-background border">
-        <div className="weave-band" aria-hidden="true" />
+        <div className="accent-band" aria-hidden="true" />
         <div className="p-6">
           <h1 className="text-3xl">{title}</h1>
           {children}

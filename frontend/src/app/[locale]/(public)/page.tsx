@@ -1,14 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { EventList, NewsList } from "@/components/public/blocks";
+import { Hero } from "@/components/public/hero";
 import { Container } from "@/components/ui/container";
-import { site } from "@/config/site";
 import { cadres } from "@/config/cadres";
 import { localeFrom, publicGet, type Card, type EventCard, type Paged } from "@/services/public";
 
-const cadreColours = ["bg-green", "bg-ink", "bg-brand"];
-const button = "inline-block rounded-sm px-5 py-3 font-bold";
+const cadreColours = ["grad-green", "grad-dark", "grad-red"];
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale, text } = await localeFrom(params);
@@ -19,46 +17,18 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      <div className="bg-brand grid text-white md:grid-cols-2">
-        <div className="px-4 py-12 md:px-8 md:py-20 lg:pr-12 lg:pl-[max(3rem,calc((100%*2-var(--container-page))/2+3rem))]">
-          {/* The party motto, from its constitution. */}
-          <h1 className="text-[clamp(3rem,7vw,6rem)] leading-[0.95]">{text.heroTitle}</h1>
-          <p className="mt-6 max-w-lg text-lg">{text.heroIntro}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/${locale}/leadership`} className={`${button} text-brand-dark bg-white hover:bg-surface`}>
-              {text.meetLeaders}
-            </Link>
-            <Link href={`/${locale}/news`} className={`${button} border-2 border-white hover:bg-brand-dark`}>
-              {text.latestNews}
-            </Link>
-          </div>
-        </div>
-        {site.heroPhoto ? (
-          <div className="relative aspect-[3/2] md:aspect-auto md:min-h-[32rem]">
-            <Image
-              src={site.heroPhoto}
-              alt={text.heroPhotoAlt}
-              fill
-              preload
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        ) : (
-          <div aria-hidden="true" className="weave min-h-24" />
-        )}
-      </div>
+      <Hero locale={locale} text={text} events={events.results} />
 
-      <section aria-labelledby="executives">
+      <section aria-labelledby="executives" className="max-w-page mx-auto w-full px-4 pt-10 md:px-8 lg:px-12">
         <h2 id="executives" className="sr-only">
           {text.leadership}
         </h2>
-        <ul className="grid sm:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-3">
           {cadres.map((cadre, index) => (
             <li key={cadre.slug}>
               <Link
                 href={`/${locale}/leadership/${cadre.slug}`}
-                className={`${cadreColours[index]} block h-full px-6 py-8 text-center text-3xl font-black text-white [font-stretch:68%] hover:underline`}
+                className={`${cadreColours[index]} block h-full rounded-lg px-6 py-8 text-center text-3xl font-black text-white shadow-lg shadow-black/15 [font-stretch:68%] hover:underline`}
               >
                 {text[cadre.label]}
               </Link>

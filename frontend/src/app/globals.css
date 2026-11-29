@@ -36,15 +36,15 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   --container-page: 1200px;
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   /* Noto Sans has the Dagbani letters: ɛ ɔ ŋ ɣ ʒ */
   --font-sans: "Noto Sans Variable", system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
+  background: linear-gradient(180deg, #fff 0%, var(--surface) 100%);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
@@ -69,40 +69,42 @@ h3 {
 }
 
 /*
- * The signature: narrow woven strips sewn side by side, after the northern smock,
- * in the party colours. Used as a band, and large in the home page panel.
+ * Gradients in the party colours. White text is readable across all of grad-red,
+ * grad-green and grad-dark.
  */
-@utility weave {
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 5px, rgb(0 0 0 / 0.16) 5px 6px),
-    repeating-linear-gradient(
+@utility grad-red {
+  background-image: linear-gradient(120deg, #25040a 0%, #8f0b1c 48%, #d5142c 100%);
+}
+@utility grad-green {
+  background-image: linear-gradient(120deg, #021c11 0%, #005c36 55%, #007f4b 100%);
+}
+@utility grad-dark {
+  background-image: linear-gradient(100deg, #000 0%, #2a050a 48%, #02301d 100%);
+}
+/* Behind the hero text: darkens the photograph where the words are. */
+@utility hero-shade {
+  background-image: linear-gradient(0deg, rgb(10 0 3 / 0.94) 0%, rgb(70 4 14 / 0.82) 55%, rgb(70 4 14 / 0.45) 100%);
+  @media (width >= 48rem) {
+    background-image: linear-gradient(
       90deg,
-      var(--brand-black) 0 22px,
-      #fff 22px 26px,
-      var(--brand-black) 26px 32px,
-      var(--brand-primary) 32px 54px,
-      #fff 54px 58px,
-      var(--brand-green) 58px 80px,
-      #fff 80px 84px,
-      var(--brand-green) 84px 90px,
-      var(--brand-black) 90px 96px
+      rgb(10 0 3 / 0.93) 0%,
+      rgb(110 8 22 / 0.82) 42%,
+      rgb(150 12 30 / 0.25) 70%,
+      transparent 100%
     );
+  }
 }
-@utility weave-band {
-  height: 8px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--brand-black) 0 24px,
-    var(--brand-primary) 24px 48px,
-    #fff 48px 54px,
-    var(--brand-green) 54px 78px,
-    #fff 78px 80px
-  );
+/* The thin line under the header. */
+@utility accent-band {
+  height: 5px;
+  background-image: linear-gradient(90deg, #000 0%, var(--brand-primary) 45%, var(--brand-green) 100%);
 }
-
-/* The strip beside a section heading. */
+/* A short fading bar under a section heading. */
 @utility section-title {
-  border-left: 10px solid var(--brand-primary);
-  box-shadow: inset 4px 0 0 var(--brand-green);
-  padding-left: 1rem;
+  padding-bottom: 0.6rem;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-green)) left bottom / 4rem 5px no-repeat;
+}
+/* A thin light edge following the logo's shape, so its black parts show on black. */
+@utility logo-on-dark {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgb(255 255 255 / 0.35));
 }

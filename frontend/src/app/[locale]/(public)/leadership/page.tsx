@@ -13,7 +13,7 @@ export default async function LeadershipPage({ params }: PageProps<"/[locale]/le
           <li key={cadre.slug}>
             <Link
               href={`/${locale}/leadership/${cadre.slug}`}
-              className={`${["bg-green", "bg-ink", "bg-brand"][index]} block h-full px-6 py-10 text-3xl font-black text-white [font-stretch:68%] hover:underline`}
+              className={`${["grad-green", "grad-dark", "grad-red"][index]} block h-full rounded-lg px-6 py-10 text-3xl font-black text-white [font-stretch:68%] hover:underline`}
             >
               {text[cadre.label]}
             </Link>
