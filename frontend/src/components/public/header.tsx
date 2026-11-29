@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import { LanguageSwitcher } from "@/components/public/language-switcher";
+import { MenuDropdown } from "@/components/public/menu-dropdown";
 import { Container } from "@/components/ui/container";
+import { cadres } from "@/config/cadres";
 import { site } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/en";
@@ -27,14 +29,28 @@ export function Header({ locale, text }: { locale: Locale; text: Dictionary }) {
       </Container>
       <Container>
         <nav aria-label={text.menuLabel}>
-          <ul className="flex gap-x-5 overflow-x-auto pb-3 text-sm font-medium whitespace-nowrap">
-            {links.map(([path, label]) => (
-              <li key={path}>
-                <Link href={`/${locale}${path}`} className="hover:text-brand">
-                  {label}
-                </Link>
-              </li>
-            ))}
+          {/* Wraps instead of scrolling, so the dropdown is never clipped. */}
+          <ul className="relative flex flex-wrap gap-x-5 gap-y-2 pb-3 text-sm font-medium whitespace-nowrap">
+            {links.map(([path, label]) =>
+              path === "/leadership" ? (
+                // Anchored to the whole menu on phones, so the list stays on screen.
+                <li key={path} className="sm:relative">
+                  <MenuDropdown
+                    label={label}
+                    items={cadres.map((cadre) => ({
+                      href: `/${locale}/leadership/${cadre.slug}`,
+                      label: text[cadre.label],
+                    }))}
+                  />
+                </li>
+              ) : (
+                <li key={path}>
+                  <Link href={`/${locale}${path}`} className="hover:text-brand">
+                    {label}
+                  </Link>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
       </Container>

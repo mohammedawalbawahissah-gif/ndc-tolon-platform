@@ -14,6 +14,7 @@ urlpatterns = [
     path("publications/", views.PublicationsView.as_view()),
     path("publications/<slug:slug>/", views.PublicationView.as_view()),
     path("leaders/", views.LeadersView.as_view()),
+    path("leaders/<uuid:pk>/", views.LeaderView.as_view()),
     path("events/", views.EventsView.as_view()),
     path("events/<slug:slug>/", views.EventView.as_view()),
     path("events/<slug:slug>/register/", views.RegisterView.as_view()),

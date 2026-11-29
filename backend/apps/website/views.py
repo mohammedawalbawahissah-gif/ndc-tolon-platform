@@ -170,36 +170,50 @@ class PublicationView(PublicView):
         return Response(publication_data(item, self.language, full=True))
 
 
-def leader_rows(language, **assignment_filter):
-    assignments = (
+def office_data(a) -> dict:
+    unit = a.branch or a.electoral_area
+    return {
+        "position": a.position.title,
+        "portfolio": a.position.portfolio,
+        "level": a.position.level,
+        "unit": unit.name if unit else None,
+        # Branch names repeat across Electoral Areas, so the slug and Area tell them apart.
+        "unit_slug": unit.slug if unit else None,
+        "area": a.branch.electoral_area.name if a.branch else None,
+    }
+
+
+def public_assignments(**assignment_filter):
+    return (
         LeaderAssignment.objects.filter(
             current_assignments(),
             leader__status=LeaderProfile.Status.PUBLISHED,
             **assignment_filter,
         )
-        .select_related("leader", "leader__photo", "position", "electoral_area", "branch")
+        .select_related("leader", "leader__photo", "position", "electoral_area", "branch__electoral_area")
         .prefetch_related("leader__translation_set")
         .order_by("position__order", "leader__order", "leader__full_name")
     )
-    rows = []
-    for a in assignments:
-        local = _local(a.leader.translation_set.all(), language)
-        rows.append(
-            {
-                "id": a.leader_id,
-                "full_name": a.leader.full_name,
-                "position": a.position.title,
-                "portfolio": a.position.portfolio,
-                "level": a.position.level,
-                "unit": getattr(a.branch or a.electoral_area, "name", None),
-                "photo_url": public_file_url(a.leader.photo),
-                "biography": local[0].biography if local else "",
-                "is_fallback": bool(local) and local[1]["is_fallback"],
-                "public_phone": a.leader.public_phone,
-                "public_email": a.leader.public_email,
-            }
-        )
-    return rows
+
+
+def leader_data(leader, language) -> dict:
+    local = _local(leader.translation_set.all(), language)
+    return {
+        "id": leader.pk,
+        "full_name": leader.full_name,
+        "photo_url": public_file_url(leader.photo),
+        "biography": local[0].biography if local else "",
+        "language": local[0].language if local else language,
+        "is_fallback": bool(local) and local[1]["is_fallback"],
+        "public_phone": leader.public_phone,
+        "public_email": leader.public_email,
+    }
+
+
+def leader_rows(language, **assignment_filter):
+    return [
+        {**leader_data(a.leader, language), **office_data(a)} for a in public_assignments(**assignment_filter)
+    ]
 
 
 class LeadersView(PublicView):
@@ -209,6 +223,23 @@ class LeadersView(PublicView):
     def get(self, request):
         level = request.query_params.get("level", "constituency")
         return Response(leader_rows(self.language, position__level=level))
+
+
+class LeaderView(PublicView):
+    @extend_schema(
+        operation_id="public_leader_profile", parameters=[LANG], responses=out.PublicProfileSerializer
+    )
+    def get(self, request, pk):
+        # Someone who no longer holds an office has no public profile.
+        assignments = list(public_assignments(leader_id=pk))
+        if not assignments:
+            raise Http404
+        return Response(
+            {
+                **leader_data(assignments[0].leader, self.language),
+                "offices": [office_data(a) for a in assignments],
+            }
+        )
 
 
 def public_events():

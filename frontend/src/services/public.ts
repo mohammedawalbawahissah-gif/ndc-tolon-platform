@@ -12,6 +12,7 @@ export type Article = S["Article"];
 export type SiteInfo = S["Site"];
 export type PageContent = S["Page"];
 export type Leader = S["PublicLeader"];
+export type LeaderProfile = S["PublicProfile"];
 export type EventCard = S["EventCard"];
 export type EventDetail = S["PublicEvent"];
 export type Area = S["Area"];

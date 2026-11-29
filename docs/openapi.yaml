@@ -4677,6 +4677,34 @@ paths:
                 items:
                   $ref: '#/components/schemas/PublicLeader'
           description: ''
+  /api/v1/public/leaders/{id}/:
+    get:
+      operationId: public_leader_profile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - dag
+          - en
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+          description: ''
   /api/v1/public/page-view/:
     post:
       operationId: public_page_view_create
@@ -10093,11 +10121,25 @@ components:
       - venue
     PublicLeader:
       type: object
+      description: 'One row of a list: a person and one office they hold.'
       properties:
         id:
           type: string
           format: uuid
         full_name:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+        biography:
+          type: string
+        language:
+          type: string
+        is_fallback:
+          type: boolean
+        public_phone:
+          type: string
+        public_email:
           type: string
         position:
           type: string
@@ -10108,22 +10150,19 @@ components:
         unit:
           type: string
           nullable: true
-        photo_url:
+        unit_slug:
           type: string
           nullable: true
-        biography:
+        area:
           type: string
-        is_fallback:
-          type: boolean
-        public_phone:
-          type: string
-        public_email:
-          type: string
+          nullable: true
       required:
+      - area
       - biography
       - full_name
       - id
       - is_fallback
+      - language
       - level
       - photo_url
       - portfolio
@@ -10131,6 +10170,67 @@ components:
       - public_email
       - public_phone
       - unit
+      - unit_slug
+    PublicOffice:
+      type: object
+      properties:
+        position:
+          type: string
+        portfolio:
+          type: string
+        level:
+          type: string
+        unit:
+          type: string
+          nullable: true
+        unit_slug:
+          type: string
+          nullable: true
+        area:
+          type: string
+          nullable: true
+      required:
+      - area
+      - level
+      - portfolio
+      - position
+      - unit
+      - unit_slug
+    PublicProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+        biography:
+          type: string
+        language:
+          type: string
+        is_fallback:
+          type: boolean
+        public_phone:
+          type: string
+        public_email:
+          type: string
+        offices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicOffice'
+      required:
+      - biography
+      - full_name
+      - id
+      - is_fallback
+      - language
+      - offices
+      - photo_url
+      - public_email
+      - public_phone
     Publication:
       type: object
       properties:

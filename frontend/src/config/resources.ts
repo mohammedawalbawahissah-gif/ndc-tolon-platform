@@ -418,7 +418,13 @@ export const resources: Record<string, Resource> = {
     columns: [{ key: "status_name", label: "Status" }],
     fields: [
       { name: "full_name", label: "Full name", required: true },
-      { name: "photo", label: "Photo", kind: "lookup", lookup: "photos" },
+      {
+        name: "photo",
+        label: "Photo",
+        kind: "lookup",
+        lookup: "photos",
+        hint: "The photo must also be shown on the website under Photos and videos.",
+      },
       { name: "public_phone", label: "Phone shown publicly" },
       { name: "public_email", label: "Email shown publicly" },
       { name: "order", label: "Order", kind: "number" },

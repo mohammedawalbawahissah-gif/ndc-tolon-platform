@@ -185,6 +185,53 @@ class WebsiteTests(ApiTestCase):
         self.assertEqual(self.post(register, {**body, "phone": "0240000002"}).status_code, 400)  # full
         self.assertEqual(self.client.get("/api/v1/events/registrations/").status_code, 403)
 
+    def test_leader_profile_shows_only_current_published_office_holders(self):
+        position = Position.objects.create(title="Test Branch Officer", level="branch")
+        self.login_as(self.editor)
+        leader = self.post(
+            "/api/v1/leadership/leaders/",
+            {"full_name": "Test Executive", "public_phone": "0240000000", "public_email": "t@example.org"},
+        ).json()
+        office = self.post(
+            "/api/v1/leadership/assignments/",
+            {"leader": leader["id"], "position": str(position.pk), "branch": str(self.branch_a1.pk)},
+        ).json()
+        url = f"/api/v1/leadership/leaders/{leader['id']}/"
+        self.client.put(
+            f"{url}translations/en/", {"biography": "Test biography."}, content_type="application/json"
+        )
+        profile = f"/api/v1/public/leaders/{leader['id']}/"
+        self.client.logout()
+        self.assertEqual(self.client.get(profile).status_code, 404)  # not published
+
+        self.login_as(self.secretary)
+        self.post(f"{url}actions/publish/")
+        self.client.logout()
+        data = self.client.get(profile).json()
+        self.assertEqual(data["public_phone"], "0240000000")
+        self.assertEqual(data["public_email"], "t@example.org")
+        self.assertEqual(data["biography"], "")  # wording not approved yet
+        self.assertEqual(data["offices"][0]["unit_slug"], self.branch_a1.slug)
+        self.assertEqual(data["offices"][0]["area"], self.branch_a1.electoral_area.name)
+
+        self.login_as(self.editor)
+        self.post(f"{url}translations/en/submit/")
+        self.login_as(self.secretary)
+        self.post(f"{url}translations/en/approve/")
+        self.client.logout()
+        self.assertEqual(self.client.get(profile).json()["biography"], "Test biography.")
+
+        self.login_as(self.editor)
+        yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
+        ended = self.client.patch(
+            f"/api/v1/leadership/assignments/{office['id']}/",
+            {"ends_on": yesterday},
+            content_type="application/json",
+        )
+        self.assertEqual(ended.status_code, 200, ended.content)
+        self.client.logout()
+        self.assertEqual(self.client.get(profile).status_code, 404)
+
     def test_public_leaders_and_structure_hide_unpublished_and_unverified(self):
         self.branch_a1.latitude, self.branch_a1.longitude = "9.4", "-0.9"
         self.branch_a1.save()

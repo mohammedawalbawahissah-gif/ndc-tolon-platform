@@ -24,7 +24,7 @@ export default async function BranchPage({ params }: PageProps<"/[locale]/struct
         <p className="text-secondary mt-4 text-sm">{text.mapPending}</p>
       )}
       <h2 className="mt-8 text-xl font-semibold">{text.leaders}</h2>
-      <LeaderList leaders={branch.leaders} text={text} />
+      <LeaderList leaders={branch.leaders} locale={locale} text={text} />
     </PageBody>
   );
 }

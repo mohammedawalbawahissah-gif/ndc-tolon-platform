@@ -80,28 +80,50 @@ export function EventList({ items, locale, text }: { items: EventCard[]; locale:
   );
 }
 
-export function LeaderList({ leaders, text }: { leaders: Leader[]; text: Dictionary }) {
+export function LeaderList({
+  leaders,
+  locale,
+  text,
+}: {
+  leaders: Leader[];
+  locale: Locale;
+  text: Dictionary;
+}) {
   if (leaders.length === 0) return <Empty>{text.nothingYet}</Empty>;
   return (
     <ul className={grid}>
       {leaders.map((leader) => (
-        <li key={`${leader.id}-${leader.position}-${leader.unit}`} className="border-border rounded-lg border p-4">
-          {leader.photo_url && (
-            <Picture src={leader.photo_url} alt={leader.full_name} className="mb-3 aspect-square w-32" />
-          )}
-          <h3 className="font-semibold">{leader.full_name}</h3>
+        <li
+          key={`${leader.id}-${leader.position}-${leader.unit_slug}`}
+          // The whole card is clickable through the stretched link on the name.
+          className="border-border hover:border-brand relative rounded-lg border p-4"
+        >
+          {leader.photo_url && <Picture src={leader.photo_url} alt="" className="mb-3 aspect-square w-32" />}
+          <h3 className="font-semibold">
+            <Link
+              href={`/${locale}/leadership/profile/${leader.id}`}
+              className="after:absolute after:inset-0"
+            >
+              {leader.full_name}
+            </Link>
+          </h3>
           <p className="text-brand-dark text-sm font-medium">{leader.position}</p>
           {leader.unit && <p className="text-secondary text-sm">{leader.unit}</p>}
-          {leader.biography && <p className="mt-2 text-sm whitespace-pre-line">{leader.biography}</p>}
-          {leader.public_phone && <p className="mt-2 text-sm">{leader.public_phone}</p>}
-          {leader.public_email && <p className="text-sm break-all">{leader.public_email}</p>}
+          <p className="text-brand mt-2 text-sm" aria-hidden="true">
+            {text.viewProfile} →
+          </p>
         </li>
       ))}
     </ul>
   );
 }
 
-export function Pager({ page, pages, href, text }: {
+export function Pager({
+  page,
+  pages,
+  href,
+  text,
+}: {
   page: number;
   pages: number;
   href: (page: number) => string;

@@ -32,7 +32,10 @@ Never share an account.
   shows the English text. Do not paste machine translation without a fluent reviewer.
 - **Photos and videos**: describe each photo. Publish only with the consent of the people shown,
   and take extra care with children. Location data is removed from uploads.
-- **Leadership profiles**: only confirmed people, with their consent.
+- **Leadership profiles**: only confirmed people, with their consent. Enter the phone and email
+  they agree to publish. Use **Add office** to set the position: this decides whether they appear
+  under Constituency, Electoral Area or Branch Executives. Then **Publish profile**. The biography
+  is wording, so it is approved separately. To remove someone who has left, set the office's end date.
 - **Website messages**: answer by phone or email, then mark the message resolved. The platform
   sends nothing outside itself.
 

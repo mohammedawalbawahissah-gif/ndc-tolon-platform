@@ -1867,6 +1867,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/leaders/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_leader_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/page-view/": {
         parameters: {
             query?: never;
@@ -4117,19 +4133,43 @@ export interface components {
             contact_phone: string;
             registration_open: boolean;
         };
+        /** @description One row of a list: a person and one office they hold. */
         PublicLeader: {
             /** Format: uuid */
             id: string;
             full_name: string;
+            photo_url: string | null;
+            biography: string;
+            language: string;
+            is_fallback: boolean;
+            public_phone: string;
+            public_email: string;
             position: string;
             portfolio: string;
             level: string;
             unit: string | null;
+            unit_slug: string | null;
+            area: string | null;
+        };
+        PublicOffice: {
+            position: string;
+            portfolio: string;
+            level: string;
+            unit: string | null;
+            unit_slug: string | null;
+            area: string | null;
+        };
+        PublicProfile: {
+            /** Format: uuid */
+            id: string;
+            full_name: string;
             photo_url: string | null;
             biography: string;
+            language: string;
             is_fallback: boolean;
             public_phone: string;
             public_email: string;
+            offices: components["schemas"]["PublicOffice"][];
         };
         Publication: {
             /** Format: uuid */
@@ -8519,6 +8559,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicLeader"][];
+                };
+            };
+        };
+    };
+    public_leader_profile: {
+        parameters: {
+            query?: {
+                lang?: "dag" | "en";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfile"];
                 };
             };
         };

@@ -23,7 +23,7 @@ export default async function AreaPage({ params }: PageProps<"/[locale]/structur
         ))}
       </ul>
       <h2 className="mt-8 text-xl font-semibold">{text.leaders}</h2>
-      <LeaderList leaders={area.leaders} text={text} />
+      <LeaderList leaders={area.leaders} locale={locale} text={text} />
     </PageBody>
   );
 }

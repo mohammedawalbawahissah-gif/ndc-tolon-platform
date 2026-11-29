@@ -50,18 +50,32 @@ class PublicCategorySerializer(serializers.Serializer):
     name = serializers.CharField()
 
 
-class PublicLeaderSerializer(serializers.Serializer):
-    id = serializers.UUIDField()
-    full_name = serializers.CharField()
+class PublicOfficeSerializer(serializers.Serializer):
     position = serializers.CharField()
     portfolio = serializers.CharField(allow_blank=True)
     level = serializers.CharField()
     unit = serializers.CharField(allow_null=True)
+    unit_slug = serializers.CharField(allow_null=True)
+    area = serializers.CharField(allow_null=True)
+
+
+class PublicPersonSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    full_name = serializers.CharField()
     photo_url = serializers.CharField(allow_null=True)
     biography = serializers.CharField(allow_blank=True)
+    language = serializers.CharField()
     is_fallback = serializers.BooleanField()
     public_phone = serializers.CharField(allow_blank=True)
     public_email = serializers.CharField(allow_blank=True)
+
+
+class PublicLeaderSerializer(PublicPersonSerializer, PublicOfficeSerializer):
+    """One row of a list: a person and one office they hold."""
+
+
+class PublicProfileSerializer(PublicPersonSerializer):
+    offices = PublicOfficeSerializer(many=True)
 
 
 class EventCardSerializer(LocalisedSerializer):
