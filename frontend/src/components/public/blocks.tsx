@@ -110,12 +110,16 @@ export function LeaderList({
   leaders,
   locale,
   text,
+  featured = false,
 }: {
   leaders: Leader[];
   locale: Locale;
   text: Dictionary;
+  /** Key office holders: keep the cards level when only some have a photo. */
+  featured?: boolean;
 }) {
   if (leaders.length === 0) return <Empty>{text.nothingYet}</Empty>;
+  const placeholders = featured && leaders.some((leader) => leader.photo_url);
   return (
     <ul className={grid}>
       {leaders.map((leader) => (
@@ -124,7 +128,22 @@ export function LeaderList({
           // The whole card is clickable through the stretched link on the name.
           className={`${card} border-t-green hover:border-t-brand relative`}
         >
-          {leader.photo_url && <Picture src={leader.photo_url} alt="" className="mb-4 aspect-square w-full object-top" />}
+          {leader.photo_url ? (
+            <Picture src={leader.photo_url} alt="" className="mb-4 aspect-square w-full object-top" />
+          ) : (
+            placeholders && (
+              <div
+                aria-hidden="true"
+                className="grad-green mb-4 flex aspect-square w-full items-center justify-center rounded-md text-5xl font-black text-white"
+              >
+                {leader.full_name
+                  .split(" ")
+                  .map((word) => word[0])
+                  .slice(0, 2)
+                  .join("")}
+              </div>
+            )
+          )}
           <h3 className="font-semibold">
             <Link
               href={`/${locale}/leadership/profile/${leader.id}`}
@@ -135,7 +154,10 @@ export function LeaderList({
           </h3>
           <p className="text-brand-dark text-sm font-medium">{leader.position}</p>
           {leader.unit && <p className="text-secondary text-sm">{leader.unit}</p>}
-          <p className="text-brand-dark mt-3 text-sm font-bold underline underline-offset-4" aria-hidden="true">
+          <p
+            className="text-brand-dark mt-3 text-sm font-bold underline underline-offset-4"
+            aria-hidden="true"
+          >
             {text.viewProfile}
           </p>
         </li>
