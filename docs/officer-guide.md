@@ -76,3 +76,18 @@ drafts. `--publish` shows them at once, without the usual second-person approval
 in the activity log. Also: `--secretary-name`, `--secretary-photo`, `--secretary-bio` (a text
 file) and `--end-others` (end constituency offices not in the list). Keep the spreadsheet out of
 the project folder: it holds identity numbers and phone numbers.
+
+## Loading branch executives
+For whoever runs the server. The workbook has the sheets Electoral Areas, Branches and Officers.
+From `backend/`:
+
+    python manage.py import_branch_executives "branch-executives.xlsx" --dry-run
+    python manage.py import_branch_executives "branch-executives.xlsx"
+
+This saves everyone as an unpublished draft, without phone numbers. Electoral Areas with an empty
+name are created inactive, so they stay off the website. Correct shortened branch names in the
+workbook before the first run (afterwards, edit them in the portal). To publish, fill in every
+Electoral Area name, get approval, then add `--publish` (once: running it again also republishes
+anyone since removed). `--publish-phones` puts numbers on the public profiles and needs each
+person's agreement. Names already saved are never overwritten. Later changes of officers are made
+in the portal. Keep the workbook out of the project folder: it holds phone numbers.
