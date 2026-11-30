@@ -27,7 +27,7 @@ export const dag: Partial<Dictionary> = {
   privacy: "Ashili zalikpana",
   heroTitle: "Nangbanyini, Zaani din kpaŋ, mini Toontibu",
   meetLeaders: "Nyami a zuɣulaannima",
-  heroIntro: "[Placeholder] Constituency maa wuhibu din saɣi ni yina kpe.",
+  heroIntro: "National Democratic Congress (NDC) nyɛla siyaasa laɣingu din doli social democracy soya, ka Jerry John Rawlings daa kpa li Ghana yuuni 1992. Di zani mi n-ti wuntia tibu, ni ninsala kam nya soli n-paai o ni tooi paai shɛli.",
   footerNote: "Bɛ na malila yaɣili ŋɔ. Di yɛlikpana na bi saɣi ni di zaŋ wuhi salo.",
   announcements: "Molinima",
   latestNews: "Lahabaya palli",

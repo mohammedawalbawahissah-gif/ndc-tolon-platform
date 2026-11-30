@@ -20,7 +20,8 @@ export const en = {
   privacy: "Privacy",
   heroTitle: "Unity, Stability and Development",
   meetLeaders: "Meet your executives",
-  heroIntro: "[Placeholder] The approved constituency introduction will appear here.",
+  heroIntro:
+    "The National Democratic Congress (NDC) is a social democratic party founded in Ghana in 1992 under Jerry John Rawlings. It stands for social justice and for opportunity for everyone to reach their full potential.",
   footerNote: "Development build. Content has not been approved for publication.",
   announcements: "Announcements",
   latestNews: "Latest news",
