@@ -91,3 +91,15 @@ Electoral Area name, get approval, then add `--publish` (once: running it again 
 anyone since removed). `--publish-phones` puts numbers on the public profiles and needs each
 person's agreement. Names already saved are never overwritten. Later changes of officers are made
 in the portal. Keep the workbook out of the project folder: it holds phone numbers.
+
+### Branch headshots
+After the branch executives are loaded:
+
+    python manage.py import_branch_photos "branch-photos.zip" --dry-run
+    python manage.py import_branch_photos "branch-photos.zip"
+
+Photos stay private while a profile is a draft. They are filed in a non-public album, which keeps
+them out of the gallery: never show that album on the website. The loader's `--publish` shows each
+photo with its profile. If you publish a profile in the portal instead, also show its photo in the
+media library. Profiles that already have a photo are left alone. Keep the zip out of the project
+folder.

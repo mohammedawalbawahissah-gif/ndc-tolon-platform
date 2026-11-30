@@ -175,6 +175,11 @@ class Command(BaseCommand):
             record("leaderprofile.updated", target=leader, source=SOURCE, phone_added=True)
         if publish:
             record("leaderprofile.publish", target=leader, source=SOURCE)
+        # A headshot attached while the profile was a draft becomes visible with it.
+        if options["publish"] and leader.photo and not leader.photo.is_public:
+            leader.photo.is_public = True
+            leader.photo.save(update_fields=["is_public", "updated_at"])
+            record("mediaasset.publish", target=leader.photo, source=SOURCE)
 
     def load_units(self, areas, branches):
         constituency = Constituency.objects.first() or Constituency.objects.create(name="Tolon", slug="tolon")
