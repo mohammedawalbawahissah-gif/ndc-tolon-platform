@@ -96,5 +96,5 @@ def serve(field_file, *, download_name: str | None = None, public: bool = False)
         handle, content_type=content_type, as_attachment=bool(download_name), filename=download_name or ""
     )
     response["X-Content-Type-Options"] = "nosniff"
-    response["Cache-Control"] = "public, max-age=300" if public else "private, no-store"
+    response["Cache-Control"] = "public, max-age=3600" if public else "private, no-store"
     return response

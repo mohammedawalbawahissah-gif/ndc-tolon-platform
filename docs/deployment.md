@@ -110,3 +110,13 @@ different person, so that one lost phone does not lock everyone out.
 
 Redeploy the previous deployment in Railway. Migrations are not reversed automatically: restore
 a backup if a migration changed data.
+
+## Speed
+
+- The website keeps anonymous public data for 30 seconds (`apiGetPublic` in
+  `frontend/src/lib/api/server.ts`). An approval or removal made in the portal therefore appears
+  within about 30 seconds. If the API is failing, a copy up to 5 minutes old is shown instead.
+  Portal pages are never kept.
+- Public photos may be kept by a visitor's browser for one hour.
+- The API runs 2 workers with 8 threads each, so slow photo downloads do not hold up pages.
+- Put `web`, `api` and `Postgres` in the same Railway region.

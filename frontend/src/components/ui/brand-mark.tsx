@@ -1,11 +1,22 @@
+import Image from "next/image";
+
 import { site } from "@/config/site";
 
 /** The official umbrella logo, when its file is present, beside the constituency's name. */
 export function PartyLogo({ className }: { className: string }) {
   if (!site.partyLogo) return null;
   // The party's own file, shown as supplied: never redrawn, recoloured or cropped.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={site.partyLogo} alt="NDC party logo" className={`object-contain ${className}`} />;
+  // Next.js sends a copy sized for the screen, so a large file does not slow every page.
+  return (
+    <Image
+      src={site.partyLogo}
+      alt="NDC party logo"
+      width={160}
+      height={160}
+      unoptimized={site.partyLogo.endsWith(".svg")}
+      className={`object-contain ${className}`}
+    />
+  );
 }
 
 /** The logo and the website's name, set on two lines. `sub` adds a smaller third line. */

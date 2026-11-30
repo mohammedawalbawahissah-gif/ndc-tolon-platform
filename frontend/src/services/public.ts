@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { getDictionary } from "@/i18n";
 import { isLocale, type Locale } from "@/i18n/config";
-import { ApiStatusError, apiGet } from "@/lib/api/server";
+import { ApiStatusError, apiGetPublic } from "@/lib/api/server";
 import type { components } from "@/types/schema";
 
 type S = components["schemas"];
@@ -31,7 +31,7 @@ export async function localeFrom(params: Promise<{ locale: string }>) {
 export async function publicGet<T>(path: string, locale: Locale, query: Record<string, string> = {}) {
   const search = new URLSearchParams({ ...query, lang: locale });
   try {
-    return await apiGet<T>(`public/${path}?${search}`);
+    return await apiGetPublic<T>(`public/${path}?${search}`);
   } catch (error) {
     if (error instanceof ApiStatusError && error.status === 404) notFound();
     throw error;
@@ -41,7 +41,7 @@ export async function publicGet<T>(path: string, locale: Locale, query: Record<s
 /** For optional content: a missing page is not an error. */
 export async function publicFind<T>(path: string, locale: Locale): Promise<T | null> {
   try {
-    return await apiGet<T>(`public/${path}?lang=${locale}`);
+    return await apiGetPublic<T>(`public/${path}?lang=${locale}`);
   } catch (error) {
     if (error instanceof ApiStatusError && error.status === 404) return null;
     throw error;
