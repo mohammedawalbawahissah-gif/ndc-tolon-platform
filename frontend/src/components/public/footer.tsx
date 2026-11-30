@@ -4,6 +4,7 @@ import { siFacebook, siInstagram, siTiktok, siWhatsapp, siX, siYoutube } from "s
 import { PartyLogo } from "@/components/ui/brand-mark";
 import { Container } from "@/components/ui/container";
 import { site } from "@/config/site";
+import { englishOnly } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/en";
 import type { SiteInfo } from "@/services/public";
@@ -31,6 +32,17 @@ function Icon({ path, outline = false }: { path: string; outline?: boolean }) {
     </svg>
   );
 }
+
+const pages = [
+  ["", "home"],
+  ["/about", "about"],
+  ["/leadership", "leadership"],
+  ["/news", "news"],
+  ["/events", "events"],
+  ["/structure", "structure"],
+  ["/media", "media"],
+  ["/contact", "contact"],
+] as const;
 
 export function Footer({ locale, text, info }: { locale: Locale; text: Dictionary; info: SiteInfo | null }) {
   const social = info
@@ -61,51 +73,74 @@ export function Footer({ locale, text, info }: { locale: Locale; text: Dictionar
   return (
     <footer className="bg-ink mt-auto text-white">
       <div className="accent-band" aria-hidden="true" />
-      <Container className="space-y-3 py-10 text-sm">
-        <PartyLogo className="logo-on-dark h-24 w-24" />
-        <p className="max-w-md text-2xl font-black [font-stretch:68%]">{site.name}</p>
-        <p className="text-base font-semibold">{text.heroTitle}</p>
-        {contacts.length > 0 && (
-          <ul className="space-y-2">
-            {contacts.map(({ label, value, icon, href }) => (
-              <li key={label} className="flex items-start gap-3">
-                <Icon path={icon} outline />
-                <span className="sr-only">{label}: </span>
-                {href ? (
-                  <a href={href} className="break-all hover:underline">
-                    {value}
-                  </a>
-                ) : (
-                  <span className="whitespace-pre-line">{value}</span>
-                )}
+      <Container className="grid gap-10 py-10 text-sm md:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-3 md:col-span-2 lg:col-span-1">
+          <PartyLogo className="logo-on-dark h-24 w-24" />
+          <p className="max-w-md text-2xl font-black [font-stretch:68%]">{site.name}</p>
+          <p className="text-base font-semibold">{text.heroTitle}</p>
+        </div>
+        <nav aria-label={text.menuLabel}>
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-base font-semibold">
+            {pages.map(([path, key]) => (
+              <li key={key}>
+                <Link href={`/${locale}${path}`} className="hover:underline" lang={englishOnly(locale, key)}>
+                  {text[key]}
+                </Link>
               </li>
             ))}
           </ul>
-        )}
-        {social.length > 0 && (
-          <ul className="flex flex-wrap gap-x-6 gap-y-3" aria-label={text.followUs}>
-            {social.map(([name, url, icon]) => (
-              <li key={name}>
-                <a
-                  href={url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  className="flex items-center gap-2 hover:underline"
-                >
-                  <Icon path={icon.path} />
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p>
+        </nav>
+        <div className="space-y-5">
+          {contacts.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-lg font-bold">{text.contact}</h2>
+              <ul className="space-y-2">
+                {contacts.map(({ label, value, icon, href }) => (
+                  <li key={label} className="flex items-start gap-3">
+                    <Icon path={icon} outline />
+                    <span className="sr-only">{label}: </span>
+                    {href ? (
+                      <a href={href} className="min-w-0 break-words hover:underline [overflow-wrap:anywhere]">
+                        {value}
+                      </a>
+                    ) : (
+                      <span className="whitespace-pre-line">{value}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {social.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-lg font-bold">{text.followUs}</h2>
+              <ul className="flex flex-wrap gap-x-6 gap-y-3">
+                {social.map(([name, url, icon]) => (
+                  <li key={name}>
+                    <a
+                      href={url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      className="flex items-center gap-2 hover:underline"
+                    >
+                      <Icon path={icon.path} />
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </Container>
+      <div className="border-t border-white/20">
+        <Container className="flex flex-wrap justify-between gap-3 py-4 text-sm">
+          <p className="opacity-80">{text.footerNote}</p>
           <Link href={`/${locale}/privacy`} className="underline">
             {text.privacy}
           </Link>
-        </p>
-        <p className="opacity-80">{text.footerNote}</p>
-      </Container>
+        </Container>
+      </div>
     </footer>
   );
 }
