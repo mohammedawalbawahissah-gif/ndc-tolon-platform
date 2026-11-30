@@ -87,7 +87,8 @@ From `backend/`:
 This saves everyone as an unpublished draft, without phone numbers. Electoral Areas with an empty
 name are created inactive, so they stay off the website. Correct shortened branch names in the
 workbook before the first run (afterwards, edit them in the portal). To publish, fill in every
-Electoral Area name, get approval, then add `--publish` (once: running it again also republishes
+Electoral Area name (or add `--without-area-names` to show officers by branch only; run the
+loader again with the names when you have them), get approval, then add `--publish` (once: running it again also republishes
 anyone since removed). `--publish-phones` puts numbers on the public profiles and needs each
 person's agreement. Names already saved are never overwritten. Later changes of officers are made
 in the portal. Keep the workbook out of the project folder: it holds phone numbers.

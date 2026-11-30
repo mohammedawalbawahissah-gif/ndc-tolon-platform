@@ -20,7 +20,11 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/leade
         </Link>
       </p>
       {person.photo_url && (
-        <Picture src={person.photo_url} alt={person.full_name} className="mt-6 aspect-square w-48 object-top" />
+        <Picture
+          src={person.photo_url}
+          alt={person.full_name}
+          className="mt-6 aspect-square w-48 object-top"
+        />
       )}
       <ul className="mt-4 space-y-2">
         {person.offices.map((office) => (
@@ -30,7 +34,11 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/leade
             {office.unit && (
               <p className="text-secondary text-sm">
                 <Link
-                  href={`/${locale}/structure/${office.level === "branch" ? "branch/" : ""}${office.unit_slug}`}
+                  href={
+                    office.level === "branch"
+                      ? `/${locale}/leadership/branch?unit=${office.unit_slug}`
+                      : `/${locale}/structure/${office.unit_slug}`
+                  }
                   className="hover:text-brand underline"
                 >
                   {[office.unit, office.area].filter(Boolean).join(", ")}

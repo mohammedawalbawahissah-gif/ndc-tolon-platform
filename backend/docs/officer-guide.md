@@ -62,3 +62,45 @@ Never share an account.
 Lost device, shared password, a list sent to the wrong person, or anything unexpected on the
 website: tell the Secretary and the IT Administrator at once. Do not try to hide or tidy it.
 See `security.md`.
+
+## Loading the executive list from a spreadsheet
+For whoever runs the server. From `backend/`:
+
+    python manage.py import_executives "list.xlsx" --dry-run
+    python manage.py import_executives "list.xlsx" --publish
+
+Only the S/N, NAME and POSITION columns are read. `--publish-phones` also reads CONTACT and puts
+every number on the public profiles: use it only with each person's agreement. To remove one,
+clear the public phone on that leader's profile in the portal. Without `--publish` the profiles are saved as
+drafts. `--publish` shows them at once, without the usual second-person approval, and is recorded
+in the activity log. Also: `--secretary-name`, `--secretary-photo`, `--secretary-bio` (a text
+file) and `--end-others` (end constituency offices not in the list). Keep the spreadsheet out of
+the project folder: it holds identity numbers and phone numbers.
+
+## Loading branch executives
+For whoever runs the server. The workbook has the sheets Electoral Areas, Branches and Officers.
+From `backend/`:
+
+    python manage.py import_branch_executives "branch-executives.xlsx" --dry-run
+    python manage.py import_branch_executives "branch-executives.xlsx"
+
+This saves everyone as an unpublished draft, without phone numbers. Electoral Areas with an empty
+name are created inactive, so they stay off the website. Correct shortened branch names in the
+workbook before the first run (afterwards, edit them in the portal). To publish, fill in every
+Electoral Area name (or add `--without-area-names` to show officers by branch only; run the
+loader again with the names when you have them), get approval, then add `--publish` (once: running it again also republishes
+anyone since removed). `--publish-phones` puts numbers on the public profiles and needs each
+person's agreement. Names already saved are never overwritten. Later changes of officers are made
+in the portal. Keep the workbook out of the project folder: it holds phone numbers.
+
+### Branch headshots
+After the branch executives are loaded:
+
+    python manage.py import_branch_photos "branch-photos.zip" --dry-run
+    python manage.py import_branch_photos "branch-photos.zip"
+
+Photos stay private while a profile is a draft. They are filed in a non-public album, which keeps
+them out of the gallery: never show that album on the website. The loader's `--publish` shows each
+photo with its profile. If you publish a profile in the portal instead, also show its photo in the
+media library. Profiles that already have a photo are left alone. Keep the zip out of the project
+folder.

@@ -179,7 +179,8 @@ def office_data(a) -> dict:
         "unit": unit.name if unit else None,
         # Branch names repeat across Electoral Areas, so the slug and Area tell them apart.
         "unit_slug": unit.slug if unit else None,
-        "area": a.branch.electoral_area.name if a.branch else None,
+        # A hidden Area (for example one still waiting for its official name) is not shown.
+        "area": a.branch.electoral_area.name if a.branch and a.branch.electoral_area.is_active else None,
     }
 
 

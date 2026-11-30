@@ -84,6 +84,14 @@ class ImportBranchExecutivesTests(TestCase):
         self.assertEqual({row["public_phone"] for row in rows}, {PHONE})
         self.assertEqual(LeaderProfile.objects.count(), 4)
 
+    def test_can_publish_by_branch_while_areas_are_unnamed(self):
+        self.run_import(self.workbook(), "--publish", "--without-area-names")
+        rows = self.client.get("/api/v1/public/leaders/?level=branch").json()
+        self.assertEqual(len(rows), 4)
+        self.assertEqual({row["area"] for row in rows}, {None})
+        self.assertTrue(all(row["unit"] for row in rows))
+        self.assertEqual(self.client.get("/api/v1/public/structure/").json(), [])
+
     def test_phones_cannot_be_loaded_without_publishing(self):
         with self.assertRaises(CommandError):
             self.run_import(self.workbook(), "--publish-phones")

@@ -93,6 +93,11 @@ class Command(BaseCommand):
             action="store_true",
             help="With --publish: put the numbers on the public profiles. Needs each person's agreement.",
         )
+        parser.add_argument(
+            "--without-area-names",
+            action="store_true",
+            help="With --publish: show officers by branch only while Electoral Areas are unnamed.",
+        )
         parser.add_argument("--dry-run", action="store_true", help="Show what would happen, change nothing.")
 
     def handle(self, *args, **options):
@@ -102,10 +107,11 @@ class Command(BaseCommand):
             raise CommandError("--publish-phones can only be used together with --publish.")
         areas, branches, officers = read_workbook(options["workbook"], options["publish_phones"])
         missing = sorted({code[:5] for code in branches if not areas[code[:5]]})
-        if options["publish"] and missing:
+        if options["publish"] and missing and not options["without_area_names"]:
             raise CommandError(
                 f"Not published: {len(missing)} Electoral Areas still have no name "
-                f"({', '.join(missing[:5])}...). Fill in the Electoral Areas sheet first."
+                f"({', '.join(missing[:5])}...). "
+                "Fill in the Electoral Areas sheet, or add --without-area-names."
             )
         with transaction.atomic():
             self.load(areas, branches, officers, options)
