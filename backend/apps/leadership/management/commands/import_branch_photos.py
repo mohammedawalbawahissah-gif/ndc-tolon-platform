@@ -20,11 +20,11 @@ from apps.audit.services import record
 from apps.core.files import clean_image
 from apps.leadership.api import current_assignments
 from apps.leadership.models import LeaderAssignment, LeaderProfile
-from apps.media_library.models import Album, MediaAsset
+from apps.media_library.models import PORTRAITS_ALBUM, Album, MediaAsset
 
 SOURCE = "branch photo import"
 # A non-public album keeps the portraits out of the public gallery.
-ALBUM = "Branch executive portraits (do not show on website)"
+ALBUM = PORTRAITS_ALBUM
 COLUMNS = ["BRANCH CODE", "POSITION", "NAME", "FILE"]
 
 

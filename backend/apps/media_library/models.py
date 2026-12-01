@@ -4,6 +4,9 @@ from django.db.models import Q
 from apps.core.files import upload_path
 from apps.core.models import BaseModel
 
+# Leadership portraits live in this album. The public gallery never lists it, even if it is switched on.
+PORTRAITS_ALBUM = "Branch executive portraits (do not show on website)"
+
 
 class Album(BaseModel):
     title = models.CharField(max_length=150)

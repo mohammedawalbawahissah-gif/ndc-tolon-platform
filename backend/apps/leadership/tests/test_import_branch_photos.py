@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from PIL import Image
 
 from apps.leadership.models import LeaderProfile
-from apps.media_library.models import MediaAsset
+from apps.media_library.models import Album, MediaAsset
 
 from .test_import_branch_executives import ImportBranchExecutivesTests as Base
 
@@ -51,6 +51,16 @@ class ImportBranchPhotosTests(TestCase):
         rows = self.client.get("/api/v1/public/leaders/?level=branch").json()
         self.assertEqual(sum(bool(row["photo_url"]) for row in rows), 1)
         self.assertEqual(self.client.get("/api/v1/public/gallery/").json()["items"], [])
+
+    def test_gallery_never_lists_portraits_even_if_the_album_is_switched_on(self):
+        book = self.workbook(area_name="Test Area")
+        self.run_import(book, "--publish")
+        self.attach(self.archive())
+        MediaAsset.objects.update(is_public=True)
+        Album.objects.update(is_public=True)
+        gallery = self.client.get("/api/v1/public/gallery/").json()
+        self.assertEqual(gallery["items"], [])
+        self.assertEqual(gallery["albums"], [])
 
     def test_running_again_adds_nothing(self):
         self.run_import(self.workbook())

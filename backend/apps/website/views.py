@@ -21,7 +21,7 @@ from apps.events.models import Event, EventRegistration, EventTranslation
 from apps.leadership.api import current_assignments
 from apps.leadership.models import LeaderAssignment, LeaderProfile
 from apps.media_library.api import public_file_url
-from apps.media_library.models import Album, MediaAsset
+from apps.media_library.models import PORTRAITS_ALBUM, Album, MediaAsset
 from apps.notifications.services import notify_permission
 from apps.organization.models import Branch, ElectoralArea
 from apps.publications.models import (
@@ -431,11 +431,15 @@ class GalleryView(PublicView):
     @extend_schema(parameters=[LANG, OpenApiParameter("album", str)], responses=out.GallerySerializer)
     def get(self, request):
         dag = self.language == Language.DAGBANI
-        assets = MediaAsset.objects.filter(is_public=True).filter(
-            Q(album__isnull=True) | Q(album__is_public=True)
+        assets = (
+            MediaAsset.objects.filter(is_public=True)
+            .filter(Q(album__isnull=True) | Q(album__is_public=True))
+            .exclude(album__title=PORTRAITS_ALBUM)
         )
-        albums = Album.objects.filter(is_public=True).annotate(
-            count=Count("assets", filter=Q(assets__is_public=True))
+        albums = (
+            Album.objects.filter(is_public=True)
+            .exclude(title=PORTRAITS_ALBUM)
+            .annotate(count=Count("assets", filter=Q(assets__is_public=True)))
         )
         album = request.query_params.get("album")
         if album:
