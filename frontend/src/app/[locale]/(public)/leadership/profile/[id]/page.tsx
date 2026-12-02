@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { PageBody, Picture, Prose } from "@/components/public/blocks";
 import { cadres } from "@/config/cadres";
+import { intlPhone } from "@/lib/format";
 import { localeFrom, publicGet, safeSlug, type LeaderProfile } from "@/services/public";
 
 export default async function ProfilePage({ params }: PageProps<"/[locale]/leadership/profile/[id]">) {
@@ -10,7 +11,8 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/leade
   const person = await publicGet<LeaderProfile>(`leaders/${safeSlug(id)}/`, locale);
   const cadre = cadres.find((c) => c.level === person.offices[0].level)!;
   // Phone links take digits and a leading plus only.
-  const dial = person.public_phone.replace(/[^\d+]/g, "");
+  const phone = intlPhone(person.public_phone);
+  const dial = phone.replace(/[^\d+]/g, "");
 
   return (
     <PageBody title={person.full_name}>
@@ -70,7 +72,7 @@ export default async function ProfilePage({ params }: PageProps<"/[locale]/leade
                 <dt className="text-secondary text-sm">{text.phone}</dt>
                 <dd>
                   <a href={`tel:${dial}`} className="text-brand underline">
-                    {person.public_phone}
+                    {phone}
                   </a>
                 </dd>
               </div>

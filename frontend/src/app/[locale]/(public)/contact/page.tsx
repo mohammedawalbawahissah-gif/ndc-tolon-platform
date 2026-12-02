@@ -1,5 +1,6 @@
 import { PageBody } from "@/components/public/blocks";
 import { EnquiryForm } from "@/components/public/forms";
+import { intlPhone } from "@/lib/format";
 import { localeFrom, publicGet, type SiteInfo } from "@/services/public";
 
 export default async function ContactPage({ params }: PageProps<"/[locale]/contact">) {
@@ -8,7 +9,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
   const details = [
     [text.office, info.office_address],
     [text.officeHours, info.office_hours],
-    [text.phone, info.phone],
+    [text.phone, intlPhone(info.phone)],
     [text.email, info.email],
   ];
 

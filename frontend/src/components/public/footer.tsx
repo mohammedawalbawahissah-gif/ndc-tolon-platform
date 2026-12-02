@@ -7,6 +7,7 @@ import { site } from "@/config/site";
 import { englishOnly } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/en";
+import { intlPhone } from "@/lib/format";
 import type { SiteInfo } from "@/services/public";
 
 /** Outline icons for the contact details, drawn on a 24 by 24 grid. */
@@ -62,9 +63,9 @@ export function Footer({ locale, text, info }: { locale: Locale; text: Dictionar
         // Telephone links take digits and a leading plus only.
         {
           label: text.phone,
-          value: info.phone,
+          value: intlPhone(info.phone),
           icon: contactIcons.phone,
-          href: `tel:${info.phone.replace(/[^\d+]/g, "")}`,
+          href: `tel:${intlPhone(info.phone).replace(/[^\d+]/g, "")}`,
         },
         { label: text.email, value: info.email, icon: contactIcons.email, href: `mailto:${info.email}` },
         { label: text.office, value: info.office_address, icon: contactIcons.address, href: "" },

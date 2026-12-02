@@ -1,6 +1,6 @@
 import { PageBody, Picture, Prose } from "@/components/public/blocks";
 import { RegistrationForm } from "@/components/public/forms";
-import { when } from "@/lib/format";
+import { intlPhone, when } from "@/lib/format";
 import { localeFrom, publicGet, safeSlug, type EventDetail } from "@/services/public";
 
 export default async function EventPage({ params }: PageProps<"/[locale]/events/[slug]">) {
@@ -12,7 +12,7 @@ export default async function EventPage({ params }: PageProps<"/[locale]/events/
     [text.venue, event.venue],
     [text.electoralArea, event.electoral_area],
     [text.organizer, event.organizer],
-    [text.contactNumber, event.contact_phone],
+    [text.contactNumber, intlPhone(event.contact_phone)],
   ];
 
   return (
