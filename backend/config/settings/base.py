@@ -9,7 +9,7 @@ from config import env
 BASE_DIR = env.BACKEND_DIR
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "config.admin_app.SecureAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -147,6 +147,9 @@ MEMBERSHIP_MINIMUM_AGE = int(os.environ.get("MEMBERSHIP_MINIMUM_AGE") or 18)
 RETENTION_MEMBERS_MONTHS = int(os.environ.get("RETENTION_MEMBERS_MONTHS") or 0)
 RETENTION_ENQUIRIES_MONTHS = int(os.environ.get("RETENTION_ENQUIRIES_MONTHS") or 0)
 RETENTION_REGISTRATIONS_MONTHS = int(os.environ.get("RETENTION_REGISTRATIONS_MONTHS") or 0)
+
+# The Django admin at /django-admin/. Always on in development; production opts in.
+ADMIN_ENABLED = os.environ.get("DJANGO_ADMIN_ENABLED", "").strip().lower() == "true"
 
 # Whether super administrators and sensitive roles must use two-step sign-in.
 REQUIRE_TWO_FACTOR = os.environ.get("REQUIRE_TWO_FACTOR", "false").lower() == "true"
