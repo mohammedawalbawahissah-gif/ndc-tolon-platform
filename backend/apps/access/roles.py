@@ -118,6 +118,7 @@ ROLES = {
         unique(
             VIEW_ORG,
             content("view"),
+            content("add", "change", only=("publication",)),
             APPROVING,
             ENQUIRIES,
             READ_WORK,

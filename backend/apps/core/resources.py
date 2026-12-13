@@ -97,6 +97,8 @@ class ResourceViewSet(
     required_translation_fields: tuple = ()
     approve_perm: str | None = None
     allow_self_approval = False
+    # When True, an approver who edits wording that is already approved and live keeps it live.
+    approver_edits_stay_live = False
 
     def perm(self, verb: str) -> str:
         return f"{self.model._meta.app_label}.{verb}_{self.model._meta.model_name}"
@@ -318,13 +320,25 @@ class ResourceViewSet(
         )
         for field, value in values.items():
             setattr(translation, field, value)
-        # Changed wording must be reviewed again before the public sees it.
-        translation.status = Translation.Status.DRAFT
+        stays_live = (
+            self.approver_edits_stay_live
+            and language == Language.ENGLISH
+            and translation.status == Translation.Status.APPROVED
+            and bool(self.approve_perm)
+            and self.may(self.approve_perm, obj)
+        )
         translation.edited_by = request.user
-        translation.approved_by = None
-        translation.approved_at = None
+        if stays_live:
+            # An approver changing live wording is the review: it stays on the website.
+            translation.approved_by = request.user
+            translation.approved_at = timezone.now()
+        else:
+            # Changed wording must be reviewed again before the public sees it.
+            translation.status = Translation.Status.DRAFT
+            translation.approved_by = None
+            translation.approved_at = None
         translation.save()
-        self.audit("translation_saved", obj, language=language)
+        self.audit("translation_saved", obj, language=language, kept_live=stays_live)
         return Response(self._translation_state(obj, language, translation))
 
     @extend_schema(request=ActionRequestSerializer, responses=TranslationSerializer)

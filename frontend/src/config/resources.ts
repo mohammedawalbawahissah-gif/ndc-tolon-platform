@@ -311,7 +311,8 @@ export const resources: Record<string, Resource> = {
     group: "Website",
     description:
       "Write the English wording, send it for review, then an approver publishes it. " +
-      "Changing published wording takes it off the website until it is approved again.",
+      "When a writer changes published wording it comes off the website until it is approved again; " +
+      "an approver's changes stay on the website.",
     titleKey: "title",
     search: true,
     filters: [
@@ -336,7 +337,12 @@ export const resources: Record<string, Resource> = {
       { name: "title", label: "Working title", required: true, hint: "Used in the portal only." },
       { name: "category", label: "Category", kind: "lookup", lookup: "categories" },
       { name: "cover", label: "Cover photo", kind: "lookup", lookup: "photos" },
-      { name: "publish_at", label: "Publish from", kind: "datetime", hint: "Leave empty for immediately." },
+      {
+        name: "publish_at",
+        label: "Publish date",
+        kind: "datetime",
+        hint: "The date shown on the item. It appears on the website as soon as it is published.",
+      },
       {
         name: "banner_until",
         label: "Show as a banner until",

@@ -92,6 +92,7 @@ class PublicationViewSet(ResourceViewSet):
     translation_fields = ("title", "summary", "body")
     required_translation_fields = ("title", "body")
     approve_perm = APPROVE
+    approver_edits_stay_live = True
     steps = {
         "publish": Step(
             "Publish",

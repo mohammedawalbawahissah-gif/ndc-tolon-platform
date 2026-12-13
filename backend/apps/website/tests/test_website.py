@@ -86,13 +86,25 @@ class WebsiteTests(ApiTestCase):
         )
         self.assertEqual(self.public_titles(), [])
 
-    def test_future_date_hides_a_publication(self):
+    def test_a_future_date_does_not_hide_a_published_item(self):
         url, _ = self.draft()
         self.login_as(self.editor)
         later = (timezone.now() + timedelta(days=2)).isoformat()
         self.assertEqual(self.patch(url, {"publish_at": later}).status_code, 200)
         self.publish(url)
-        self.assertEqual(self.public_titles(), [])
+        self.assertEqual(self.public_titles(), ["Test headline"])
+
+    def test_an_approver_can_edit_a_live_item_and_it_stays_live(self):
+        url, _ = self.draft()
+        self.login_as(self.editor)
+        self.publish(url)
+        self.login_as(self.secretary)
+        self.assertEqual(self.patch(url, {"title": "New working title"}).status_code, 200)
+        response = self.client.put(
+            f"{url}translations/en/", {"title": "Corrected", "body": "x"}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(self.public_titles(), ["Corrected"])
 
     def test_a_writer_cannot_approve_their_own_wording(self):
         both = self.officer("both", "website_editor")

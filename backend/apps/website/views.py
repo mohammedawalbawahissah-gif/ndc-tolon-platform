@@ -2,7 +2,7 @@
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Count, Exists, OuterRef, Prefetch, Q
+from django.db.models import Count, Exists, F, OuterRef, Prefetch, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -55,11 +55,10 @@ def published_publications():
         Publication.objects.filter(
             _approved_english(PublicationTranslation),
             status=Publication.Status.PUBLISHED,
-            publish_at__lte=timezone.now(),
         )
         .select_related("category", "cover")
         .prefetch_related("translation_set")
-        .order_by("-publish_at")
+        .order_by(F("publish_at").desc(nulls_last=True), "-created_at")
     )
 
 
