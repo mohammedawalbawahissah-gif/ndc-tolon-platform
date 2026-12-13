@@ -135,8 +135,7 @@ export function Footer({ locale, text, info }: { locale: Locale; text: Dictionar
         </div>
       </Container>
       <div className="border-t border-white/20">
-        <Container className="flex flex-wrap justify-between gap-3 py-4 text-sm">
-          <p className="opacity-80">{text.footerNote}</p>
+        <Container className="flex flex-wrap justify-end gap-3 py-4 text-sm">
           <Link href={`/${locale}/privacy`} className="underline">
             {text.privacy}
           </Link>
