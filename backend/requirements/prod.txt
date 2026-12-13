@@ -1,3 +1,4 @@
 -r base.txt
 gunicorn>=23
+whitenoise>=6.9,<7
 django-storages[s3]>=1.14.6,<2

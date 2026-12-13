@@ -96,7 +96,8 @@ different person, so that one lost phone does not lock everyone out.
 ## 7. Checks after deploying
 
 - [ ] `https://<website>/api/v1/public/health/` shows `{"status": "ok"}`
-- [ ] `/en` and `/dag` load; `/django-admin/` and `/api/docs/` do not exist
+- [ ] `/en` and `/dag` load; `/api/docs/` does not exist, and `/django-admin/` exists only if
+      `DJANGO_ADMIN_ENABLED=true` (on the `api` address; super administrators with two-step sign-in)
 - [ ] Sign in, two-step setup, sign out, sign in with a code
 - [ ] Upload a photo, publish it, see it in the gallery, redeploy, see it still there
 - [ ] Upload a document close to 10 MB

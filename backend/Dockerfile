@@ -9,6 +9,8 @@ WORKDIR /app
 COPY requirements/ requirements/
 RUN pip install --no-cache-dir -r requirements/prod.txt
 COPY . .
+# Collects the admin's stylesheets. The test settings need no secrets; the address is never used.
+RUN DATABASE_URL=postgresql://build@localhost/build python manage.py collectstatic --noinput --settings=config.settings.test
 
 RUN useradd --system --uid 10001 app
 USER app

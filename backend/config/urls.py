@@ -6,12 +6,14 @@ urlpatterns = [
     path("api/v1/", include("config.api_urls")),
 ]
 
-# Django admin and API docs are developer tools: local development only.
+if settings.DEBUG or settings.ADMIN_ENABLED:
+    urlpatterns += [path("django-admin/", admin.site.urls)]
+
+# API docs are a developer tool: local development only.
 if settings.DEBUG:
     from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
     urlpatterns += [
-        path("django-admin/", admin.site.urls),
         path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
         path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema")),
     ]

@@ -30,6 +30,9 @@ if not CSRF_TRUSTED_ORIGINS:  # noqa: F405
     # The browser's origin is the website's, not the API's, so sign-in fails without it.
     raise ImproperlyConfigured("DJANGO_CSRF_TRUSTED_ORIGINS must be set to the website address.")
 
+# Serves the admin's stylesheets; Django does not serve static files with DEBUG off.
+MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")  # noqa: F405
+
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Set DJANGO_SSL_REDIRECT=false only if the website reaches the API over a private network.
 SECURE_SSL_REDIRECT = _flag("DJANGO_SSL_REDIRECT", True)
