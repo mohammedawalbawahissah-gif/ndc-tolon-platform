@@ -121,3 +121,11 @@ a backup if a migration changed data.
 - Public photos may be kept by a visitor's browser for one hour.
 - The API runs 2 workers with 8 threads each, so slow photo downloads do not hold up pages.
 - Put `web`, `api` and `Postgres` in the same Railway region.
+
+## Django admin (optional)
+
+Set `DJANGO_ADMIN_ENABLED=true` on `api`, then open `<api address>/django-admin/`. It can manage
+every table, for super administrators only, with two-step sign-in. It skips the portal's approval
+steps; changes made there are written to the audit log. The audit log itself is read-only, and
+membership records cannot be added or edited while `MEMBERSHIP_MODE=off`. Roles are reset from
+`apps/access/roles.py` by `sync_roles` on every deploy.
